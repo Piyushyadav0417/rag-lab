@@ -1,0 +1,3072 @@
+%PDF-1.4
+1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj
+2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj
+3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>endobj
+4 0 obj<< /Length 29586 >>stream
+BT
+/F1 11 Tf
+50 780 Td
+14 TL
+(PEP 255 ? Simple Generators) Tj
+T*
+(PEP 255 ? Simple Generators) Tj
+T*
+T*
+(PEP 255 ? Simple Generators | peps.python.org) Tj
+T*
+T*
+(Following system colour scheme) Tj
+T*
+T*
+(Selected dark colour scheme) Tj
+T*
+T*
+(Selected light colour scheme) Tj
+T*
+T*
+(PEP 255 ? Simple Generators) Tj
+T*
+T*
+(PEP 255 ? Simple Generators) Tj
+T*
+T*
+(Author) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(Neil Schemenauer <nas at arctrix.com>, Tim Peters <tim.peters at gmail.com>, Magnus Lie) Tj
+T*
+(Hetland <magnus at hetland.org>) Tj
+T*
+T*
+(Status) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(Final) Tj
+T*
+T*
+(Type) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(Standards Track) Tj
+T*
+T*
+(Requires) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(234) Tj
+T*
+T*
+(Created) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(18-May-2001) Tj
+T*
+T*
+(Python-Version) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(2.2) Tj
+T*
+T*
+(Post-History) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(14-Jun-2001, 23-Jun-2001) Tj
+T*
+T*
+(Table of Contents) Tj
+T*
+T*
+(Abstract) Tj
+T*
+T*
+(Motivation) Tj
+T*
+T*
+(Specification: Yield) Tj
+T*
+T*
+(Specification: Return) Tj
+T*
+T*
+(Specification: Generators and Exception Propagation) Tj
+T*
+T*
+(Specification: Try/Except/Finally) Tj
+T*
+T*
+(Example) Tj
+T*
+T*
+(Q & A) Tj
+T*
+T*
+(Why not a new keyword instead of reusing) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(?) Tj
+T*
+T*
+(Why a new keyword for) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(? Why not a builtin function instead?) Tj
+T*
+T*
+(Then why not some other special syntax without a new keyword?) Tj
+T*
+T*
+(Why allow) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(at all? Why not force termination to be spelled) Tj
+T*
+T*
+(raise) Tj
+T*
+T*
+(StopIteration) Tj
+T*
+T*
+(?) Tj
+T*
+T*
+(Then why not allow an expression on) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(too?) Tj
+T*
+T*
+(BDFL Pronouncements) Tj
+T*
+T*
+(Issue) Tj
+T*
+T*
+(Con) Tj
+T*
+T*
+(Pro) Tj
+T*
+T*
+(BDFL) Tj
+T*
+T*
+(Reference Implementation) Tj
+T*
+T*
+(Footnotes and References) Tj
+T*
+T*
+(Copyright) Tj
+T*
+T*
+(Abstract) Tj
+T*
+T*
+(This PEP introduces the concept of generators to Python, as well as a new statement used) Tj
+T*
+(in conjunction with them, the) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(statement.) Tj
+T*
+T*
+(Motivation) Tj
+T*
+T*
+(When a producer function has a hard enough job that it requires maintaining state between) Tj
+T*
+(values produced, most programming languages offer no pleasant and efficient solution) Tj
+T*
+(beyond adding a callback function to the producer?s argument list, to be called with each) Tj
+T*
+(value produced.) Tj
+T*
+T*
+(For example,) Tj
+T*
+T*
+(tokenize.py) Tj
+T*
+T*
+(in the standard library takes this approach: the caller must pass a) Tj
+T*
+T*
+(tokeneater) Tj
+T*
+T*
+(function to) Tj
+T*
+T*
+(tokenize\(\)) Tj
+T*
+T*
+(, called whenever) Tj
+T*
+T*
+(tokenize\(\)) Tj
+T*
+T*
+(finds the next token. This allows tokenize to be coded in a natural way, but programs) Tj
+T*
+(calling tokenize are typically convoluted by the need to remember between callbacks which) Tj
+T*
+(token\(s\) were seen last. The) Tj
+T*
+T*
+(tokeneater) Tj
+T*
+T*
+(function in) Tj
+T*
+T*
+(tabnanny.py) Tj
+T*
+T*
+(is a good example of that, maintaining a state machine in global variables, to remember) Tj
+T*
+(across callbacks what it has already seen and what it hopes to see next. This was) Tj
+T*
+(difficult to get working correctly, and is still difficult for people to understand.) Tj
+T*
+(Unfortunately, that?s typical of this approach.) Tj
+T*
+T*
+(An alternative would have been for tokenize to produce an entire parse of the Python) Tj
+T*
+(program at once, in a large list. Then tokenize clients could be written in a natural way,) Tj
+T*
+(using local variables and local control flow \(such as loops and nested if statements\) to) Tj
+T*
+(keep track of their state. But this isn?t practical: programs can be very large, so no a) Tj
+T*
+(priori bound can be placed on the memory needed to materialize the whole parse; and some) Tj
+T*
+(tokenize clients only want to see whether something specific appears early in the program) Tj
+T*
+(\(e.g., a future statement, or, as is done in IDLE, just the first indented statement\), and) Tj
+T*
+(then parsing the whole program first is a severe waste of time.) Tj
+T*
+T*
+(Another alternative would be to make tokenize an) Tj
+T*
+T*
+(iterator) Tj
+T*
+T*
+(, delivering the next token whenever its) Tj
+T*
+T*
+(.next\(\)) Tj
+T*
+T*
+(method is invoked. This is pleasant for the caller in the same way a large list of results) Tj
+T*
+(would be, but without the memory and ?what if I want to get out early?? drawbacks.) Tj
+T*
+(However, this shifts the burden on tokenize to remember) Tj
+T*
+T*
+(its) Tj
+T*
+T*
+(state between) Tj
+T*
+T*
+(.next\(\)) Tj
+T*
+T*
+(invocations, and the reader need only glance at) Tj
+T*
+T*
+(tokenize.tokenize_loop\(\)) Tj
+T*
+T*
+(to realize what a horrid chore that would be. Or picture a recursive algorithm for) Tj
+T*
+(producing the nodes of a general tree structure: to cast that into an iterator framework) Tj
+T*
+(requires removing the recursion manually and maintaining the state of the traversal by) Tj
+T*
+(hand.) Tj
+T*
+T*
+(A fourth option is to run the producer and consumer in separate threads. This allows both) Tj
+T*
+(to maintain their states in natural ways, and so is pleasant for both. Indeed,) Tj
+T*
+(Demo/threads/Generator.py in the Python source distribution provides a usable) Tj
+T*
+(synchronized-communication class for doing that in a general way. This doesn?t work on) Tj
+T*
+(platforms without threads, though, and is very slow on platforms that do \(compared to what) Tj
+T*
+(is achievable without threads\).) Tj
+T*
+T*
+(A final option is to use the Stackless) Tj
+T*
+T*
+([1]) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(PEP 219) Tj
+T*
+T*
+(\) variant implementation of Python instead, which supports lightweight coroutines. This) Tj
+T*
+(has much the same programmatic benefits as the thread option, but is much more efficient.) Tj
+T*
+(However, Stackless is a controversial rethinking of the Python core, and it may not be) Tj
+T*
+(possible for Jython to implement the same semantics. This PEP isn?t the place to debate) Tj
+T*
+(that, so suffice it to say here that generators provide a useful subset of Stackless) Tj
+T*
+(functionality in a way that fits easily into the current CPython implementation, and is) Tj
+T*
+(believed to be relatively straightforward for other Python implementations.) Tj
+T*
+T*
+(That exhausts the current alternatives. Some other high-level languages provide pleasant) Tj
+T*
+(solutions, notably iterators in Sather) Tj
+T*
+T*
+([2]) Tj
+T*
+T*
+(, which were inspired by iterators in CLU; and generators in Icon) Tj
+T*
+T*
+([3]) Tj
+T*
+T*
+(, a novel language where every expression) Tj
+T*
+T*
+(is a generator) Tj
+T*
+T*
+(. There are differences among these, but the basic idea is the same: provide a kind of) Tj
+T*
+(function that can return an intermediate result \(?the next value?\) to its caller, but) Tj
+T*
+(maintaining the function?s local state so that the function can be resumed again right) Tj
+T*
+(where it left off. A very simple example:) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(fib) Tj
+T*
+T*
+(\(\):) Tj
+T*
+T*
+(a) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(b) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(0) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(while) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(b) Tj
+T*
+T*
+(a) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(b) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(b) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(a) Tj
+T*
+T*
+(+) Tj
+T*
+T*
+(b) Tj
+T*
+T*
+(When) Tj
+T*
+T*
+(fib\(\)) Tj
+T*
+T*
+(is first invoked, it sets) Tj
+T*
+T*
+(a) Tj
+T*
+T*
+(to 0 and) Tj
+T*
+T*
+(b) Tj
+T*
+T*
+(to 1, then yields) Tj
+T*
+T*
+(b) Tj
+T*
+T*
+(back to its caller. The caller sees 1. When) Tj
+T*
+T*
+(fib) Tj
+T*
+T*
+(is resumed, from its point of view the) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(statement is really the same as, say, a) Tj
+T*
+T*
+(print) Tj
+T*
+T*
+(statement:) Tj
+T*
+T*
+(fib) Tj
+T*
+T*
+(continues after the yield with all local state intact.) Tj
+T*
+T*
+(a) Tj
+T*
+T*
+(and) Tj
+T*
+T*
+(b) Tj
+T*
+T*
+(then become 1 and 1, and) Tj
+T*
+T*
+(fib) Tj
+T*
+T*
+(loops back to the) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(, yielding 1 to its invoker. And so on. From) Tj
+T*
+T*
+(fib) Tj
+T*
+T*
+(?s point of view it?s just delivering a sequence of results, as if via callback. But from) Tj
+T*
+(its caller?s point of view, the) Tj
+T*
+T*
+(fib) Tj
+T*
+T*
+(invocation is an iterable object that can be resumed at will. As in the thread approach,) Tj
+T*
+(this allows both sides to be coded in the most natural ways; but unlike the thread) Tj
+T*
+(approach, this can be done efficiently and on all platforms. Indeed, resuming a generator) Tj
+T*
+(should be no more expensive than a function call.) Tj
+T*
+T*
+(The same kind of approach applies to many producer/consumer functions. For example,) Tj
+T*
+T*
+(tokenize.py) Tj
+T*
+T*
+(could yield the next token instead of invoking a callback function with it as argument,) Tj
+T*
+(and tokenize clients could iterate over the tokens in a natural way: a Python generator is) Tj
+T*
+(a kind of Python) Tj
+T*
+T*
+(iterator) Tj
+T*
+T*
+(, but of an especially powerful kind.) Tj
+T*
+T*
+(Specification: Yield) Tj
+T*
+T*
+(A new statement is introduced:) Tj
+T*
+T*
+(yield_stmt) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+("yield") Tj
+T*
+T*
+(expression_list) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(is a new keyword, so a) Tj
+T*
+T*
+(future) Tj
+T*
+T*
+(statement \() Tj
+T*
+T*
+(PEP 236) Tj
+T*
+T*
+(\) is needed to phase this in: in the initial release, a module desiring to use generators) Tj
+T*
+(must include the line:) Tj
+T*
+T*
+(from) Tj
+T*
+T*
+(__future__) Tj
+T*
+T*
+(import) Tj
+T*
+T*
+(generators) Tj
+T*
+T*
+(near the top \(see) Tj
+T*
+T*
+(PEP 236) Tj
+T*
+T*
+(\) for details\). Modules using the identifier) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(without a) Tj
+T*
+T*
+(future) Tj
+T*
+T*
+(statement will trigger warnings. In the following release,) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(will be a language keyword and the) Tj
+T*
+T*
+(future) Tj
+T*
+T*
+(statement will no longer be needed.) Tj
+T*
+T*
+(The) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(statement may only be used inside functions. A function that contains a) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(statement is called a generator function. A generator function is an ordinary function) Tj
+T*
+(object in all respects, but has the new) Tj
+T*
+T*
+(CO_GENERATOR) Tj
+T*
+T*
+(flag set in the code object?s co_flags member.) Tj
+T*
+T*
+(When a generator function is called, the actual arguments are bound to function-local) Tj
+T*
+(formal argument names in the usual way, but no code in the body of the function is) Tj
+T*
+(executed. Instead a generator-iterator object is returned; this conforms to the) Tj
+T*
+T*
+(iterator protocol) Tj
+T*
+T*
+(, so in particular can be used in for-loops in a natural way. Note that when the intent is) Tj
+T*
+(clear from context, the unqualified name ?generator? may be used to refer either to a) Tj
+T*
+(generator-function or a generator-iterator.) Tj
+T*
+T*
+(Each time the) Tj
+T*
+T*
+(.next\(\)) Tj
+T*
+T*
+(method of a generator-iterator is invoked, the code in the body of the generator-function) Tj
+T*
+(is executed until a) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(or) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(statement \(see below\) is encountered, or until the end of the body is reached.) Tj
+T*
+T*
+(If a) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(statement is encountered, the state of the function is frozen, and the value of) Tj
+T*
+T*
+(expression_list) Tj
+T*
+T*
+(is returned to) Tj
+T*
+T*
+(.next\(\)) Tj
+T*
+T*
+(?s caller. By ?frozen? we mean that all local state is retained, including the current) Tj
+T*
+(bindings of local variables, the instruction pointer, and the internal evaluation stack:) Tj
+T*
+(enough information is saved so that the next time) Tj
+T*
+T*
+(.next\(\)) Tj
+T*
+T*
+(is invoked, the function can proceed exactly as if the) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(statement were just another external call.) Tj
+T*
+T*
+(Restriction: A) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(statement is not allowed in the) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(clause of a) Tj
+T*
+T*
+(try/finally) Tj
+T*
+T*
+(construct. The difficulty is that there?s no guarantee the generator will ever be resumed,) Tj
+T*
+(hence no guarantee that the finally block will ever get executed; that?s too much a) Tj
+T*
+(violation of finally?s purpose to bear.) Tj
+T*
+T*
+(Restriction: A generator cannot be resumed while it is actively running:) Tj
+T*
+T*
+(>>>) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(g) Tj
+T*
+T*
+(\(\):) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(i) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(me) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(next) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(i) Tj
+T*
+T*
+(>>>) Tj
+T*
+T*
+(me) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(g) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(>>>) Tj
+T*
+T*
+(me) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(next) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(Traceback \(most recent call last\):) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(File "<string>", line 2, in g) Tj
+T*
+T*
+(ValueError) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(generator already executing) Tj
+T*
+T*
+(Specification: Return) Tj
+T*
+T*
+(A generator function can also contain return statements of the form:) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(Note that an) Tj
+T*
+T*
+(expression_list) Tj
+T*
+T*
+(is not allowed on return statements in the body of a generator \(although, of course, they) Tj
+T*
+(may appear in the bodies of non-generator functions nested within the generator\).) Tj
+T*
+T*
+(When a return statement is encountered, control proceeds as in any function return,) Tj
+T*
+(executing the appropriate) Tj
+T*
+T*
+(finally) Tj
+T*
+T*
+(clauses \(if any exist\). Then a) Tj
+T*
+T*
+(StopIteration) Tj
+T*
+T*
+(exception is raised, signalling that the iterator is exhausted. A) Tj
+T*
+T*
+(StopIteration) Tj
+T*
+T*
+(exception is also raised if control flows off the end of the generator without an explicit) Tj
+T*
+(return.) Tj
+T*
+T*
+(Note that return means ?I?m done, and have nothing interesting to return?, for both) Tj
+T*
+(generator functions and non-generator functions.) Tj
+T*
+T*
+(Note that return isn?t always equivalent to raising) Tj
+T*
+T*
+(StopIteration) Tj
+T*
+T*
+(: the difference lies in how enclosing) Tj
+T*
+T*
+(try/except) Tj
+T*
+T*
+(constructs are treated. For example,:) Tj
+T*
+T*
+(>>>) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(f1) Tj
+T*
+T*
+(\(\):) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(except) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(>>>) Tj
+T*
+T*
+(print) Tj
+T*
+T*
+(list) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(f1) Tj
+T*
+T*
+(\(\)\)) Tj
+T*
+T*
+([]) Tj
+T*
+T*
+(because, as in any function,) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(simply exits, but:) Tj
+T*
+T*
+(>>>) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(f2) Tj
+T*
+T*
+(\(\):) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(raise) Tj
+T*
+T*
+(StopIteration) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(except) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(42) Tj
+T*
+T*
+(>>>) Tj
+T*
+T*
+(print) Tj
+T*
+T*
+(list) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(f2) Tj
+T*
+T*
+(\(\)\)) Tj
+T*
+T*
+([42]) Tj
+T*
+T*
+(because) Tj
+T*
+T*
+(StopIteration) Tj
+T*
+T*
+(is captured by a bare) Tj
+T*
+T*
+(except) Tj
+T*
+T*
+(, as is any exception.) Tj
+T*
+T*
+(Specification: Generators and Exception Propagation) Tj
+T*
+T*
+(If an unhandled exception? including, but not limited to,) Tj
+T*
+T*
+(StopIteration) Tj
+T*
+T*
+(?is raised by, or passes through, a generator function, then the exception is passed on to) Tj
+T*
+(the caller in the usual way, and subsequent attempts to resume the generator function) Tj
+T*
+(raise) Tj
+T*
+T*
+(StopIteration) Tj
+T*
+T*
+(. In other words, an unhandled exception terminates a generator?s useful life.) Tj
+T*
+T*
+(Example \(not idiomatic but to illustrate the point\):) Tj
+T*
+T*
+(>>>) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(\(\):) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(/) Tj
+T*
+T*
+(0) Tj
+T*
+T*
+(>>>) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(g) Tj
+T*
+T*
+(\(\):) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(# the zero division exception propagates) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(42) Tj
+T*
+T*
+(# and we'll never get here) Tj
+T*
+T*
+(>>>) Tj
+T*
+T*
+(k) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(g) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(>>>) Tj
+T*
+T*
+(k) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(next) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(Traceback \(most recent call last\):) Tj
+T*
+T*
+(File) Tj
+T*
+T*
+("<stdin>") Tj
+T*
+T*
+(, line) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(, in) Tj
+T*
+T*
+(?) Tj
+T*
+T*
+(File) Tj
+T*
+T*
+("<stdin>") Tj
+T*
+T*
+(, line) Tj
+T*
+T*
+(2) Tj
+T*
+T*
+(, in) Tj
+T*
+T*
+(g) Tj
+T*
+T*
+(File) Tj
+T*
+T*
+("<stdin>") Tj
+T*
+T*
+(, line) Tj
+T*
+T*
+(2) Tj
+T*
+T*
+(, in) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(ZeroDivisionError) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(integer division or modulo by zero) Tj
+T*
+T*
+(>>>) Tj
+T*
+T*
+(k) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(next) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(# and the generator cannot be resumed) Tj
+T*
+T*
+(Traceback \(most recent call last\):) Tj
+T*
+T*
+(File) Tj
+T*
+T*
+("<stdin>") Tj
+T*
+T*
+(, line) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(, in) Tj
+T*
+T*
+(?) Tj
+T*
+T*
+(StopIteration) Tj
+T*
+T*
+(>>>) Tj
+T*
+T*
+(Specification: Try/Except/Finally) Tj
+T*
+T*
+(As noted earlier,) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(is not allowed in the) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(clause of a) Tj
+T*
+T*
+(try/finally) Tj
+T*
+T*
+(construct. A consequence is that generators should allocate critical resources with great) Tj
+T*
+(care. There is no restriction on) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(otherwise appearing in) Tj
+T*
+T*
+(finally) Tj
+T*
+T*
+(clauses,) Tj
+T*
+T*
+(except) Tj
+T*
+T*
+(clauses, or in the) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(clause of a) Tj
+T*
+T*
+(try/except) Tj
+T*
+T*
+(construct:) Tj
+T*
+T*
+(>>>) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(\(\):) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(2) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(/) Tj
+T*
+T*
+(0) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(3) Tj
+T*
+T*
+(# never get here) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(except) Tj
+T*
+T*
+(ZeroDivisionError) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(4) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(5) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(raise) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(except) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(6) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(7) Tj
+T*
+T*
+(# the "raise" above stops this) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(except) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(8) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(9) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(x) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(12) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(finally) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(10) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(11) Tj
+T*
+T*
+(>>>) Tj
+T*
+T*
+(print) Tj
+T*
+T*
+(list) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(\(\)\)) Tj
+T*
+T*
+([1, 2, 4, 5, 8, 9, 10, 11]) Tj
+T*
+T*
+(>>>) Tj
+T*
+T*
+(Example) Tj
+T*
+T*
+(# A binary tree class.) Tj
+T*
+T*
+(class) Tj
+T*
+T*
+(Tree) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(__init__) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(label) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(left) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(right) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(label) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(label) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(left) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(left) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(right) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(right) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(__repr__) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(level) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(0) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(indent) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(" ") Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(s) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(level) Tj
+T*
+T*
+(*) Tj
+T*
+T*
+(indent) Tj
+T*
+T*
+(+) Tj
+T*
+T*
+(`self.label`) Tj
+T*
+T*
+(if) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(left) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(s) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(s) Tj
+T*
+T*
+(+) Tj
+T*
+T*
+(") Tj
+T*
+T*
+(\\n) Tj
+T*
+T*
+(") Tj
+T*
+T*
+(+) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(left) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(__repr__) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(level) Tj
+T*
+T*
+(+) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(indent) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(if) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(right) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(s) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(s) Tj
+T*
+T*
+(+) Tj
+T*
+T*
+(") Tj
+T*
+T*
+(\\n) Tj
+T*
+T*
+(") Tj
+T*
+T*
+(+) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(right) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(__repr__) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(level) Tj
+T*
+T*
+(+) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(indent) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(s) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(__iter__) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(inorder) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(# Create a Tree from a list.) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(tree) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(list) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(n) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(len) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(list) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(if) Tj
+T*
+T*
+(n) Tj
+T*
+T*
+(==) Tj
+T*
+T*
+(0) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+([]) Tj
+T*
+T*
+(i) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(n) Tj
+T*
+T*
+(/) Tj
+T*
+T*
+(2) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(Tree) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(list) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(i) Tj
+T*
+T*
+(],) Tj
+T*
+T*
+(tree) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(list) Tj
+T*
+T*
+([:) Tj
+T*
+T*
+(i) Tj
+T*
+T*
+(]\),) Tj
+T*
+T*
+(tree) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(list) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(i) Tj
+T*
+T*
+(+) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(:]\)\)) Tj
+T*
+T*
+(# A recursive generator that generates Tree labels in in-order.) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(inorder) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(t) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(if) Tj
+T*
+T*
+(t) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(for) Tj
+T*
+T*
+(x) Tj
+T*
+T*
+(in) Tj
+T*
+T*
+(inorder) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(t) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(left) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(x) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(t) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(label) Tj
+T*
+T*
+(for) Tj
+T*
+T*
+(x) Tj
+T*
+T*
+(in) Tj
+T*
+T*
+(inorder) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(t) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(right) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(x) Tj
+T*
+T*
+(# Show it off: create a tree.) Tj
+T*
+T*
+(t) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(tree) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+("ABCDEFGHIJKLMNOPQRSTUVWXYZ") Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(# Print the nodes of the tree in in-order.) Tj
+T*
+T*
+(for) Tj
+T*
+T*
+(x) Tj
+T*
+T*
+(in) Tj
+T*
+T*
+(t) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(print) Tj
+T*
+T*
+(x) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(print) Tj
+T*
+T*
+(# A non-recursive generator.) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(inorder) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(node) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(stack) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+([]) Tj
+T*
+T*
+(while) Tj
+T*
+T*
+(node) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(while) Tj
+T*
+T*
+(node) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(left) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(stack) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(append) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(node) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(node) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(node) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(left) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(node) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(label) Tj
+T*
+T*
+(while) Tj
+T*
+T*
+(not) Tj
+T*
+T*
+(node) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(right) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(node) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(stack) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(pop) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(except) Tj
+T*
+T*
+(IndexError) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(node) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(label) Tj
+T*
+T*
+(node) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(node) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(right) Tj
+T*
+T*
+(# Exercise the non-recursive generator.) Tj
+T*
+T*
+(for) Tj
+T*
+T*
+(x) Tj
+T*
+T*
+(in) Tj
+T*
+T*
+(t) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(print) Tj
+T*
+T*
+(x) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(print) Tj
+T*
+T*
+(Both output blocks display:) Tj
+T*
+T*
+(A) Tj
+T*
+T*
+(B) Tj
+T*
+T*
+(C) Tj
+T*
+T*
+(D) Tj
+T*
+T*
+(E) Tj
+T*
+T*
+(F) Tj
+T*
+T*
+(G) Tj
+T*
+T*
+(H) Tj
+T*
+T*
+(I) Tj
+T*
+T*
+(J) Tj
+T*
+T*
+(K) Tj
+T*
+T*
+(L) Tj
+T*
+T*
+(M) Tj
+T*
+T*
+(N) Tj
+T*
+T*
+(O) Tj
+T*
+T*
+(P) Tj
+T*
+T*
+(Q) Tj
+T*
+T*
+(R) Tj
+T*
+T*
+(S) Tj
+T*
+T*
+(T) Tj
+T*
+T*
+(U) Tj
+T*
+T*
+(V) Tj
+T*
+T*
+(W) Tj
+T*
+T*
+(X) Tj
+T*
+T*
+(Y) Tj
+T*
+T*
+(Z) Tj
+T*
+T*
+(Q & A) Tj
+T*
+T*
+(Why not a new keyword instead of reusing) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(?) Tj
+T*
+T*
+(See BDFL Pronouncements section below.) Tj
+T*
+T*
+(Why a new keyword for) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(? Why not a builtin function instead?) Tj
+T*
+T*
+(Control flow is much better expressed via keyword in Python, and yield is a control) Tj
+T*
+(construct. It?s also believed that efficient implementation in Jython requires that the) Tj
+T*
+(compiler be able to determine potential suspension points at compile-time, and a new) Tj
+T*
+(keyword makes that easy. The CPython reference implementation also exploits it heavily, to) Tj
+T*
+(detect which functions) Tj
+T*
+T*
+(are) Tj
+T*
+T*
+(generator-functions \(although a new keyword in place of) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(would solve that for CPython ? but people asking the ?why a new keyword?? question don?t) Tj
+T*
+(want any new keyword\).) Tj
+T*
+T*
+(Then why not some other special syntax without a new keyword?) Tj
+T*
+T*
+(For example, one of these instead of) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(3) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(3) Tj
+T*
+T*
+(and) Tj
+T*
+T*
+(continue) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(and) Tj
+T*
+T*
+(continue) Tj
+T*
+T*
+(3) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(generating) Tj
+T*
+T*
+(3) Tj
+T*
+T*
+(continue) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(3) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(>>) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(3) Tj
+T*
+T*
+(from) Tj
+T*
+T*
+(generator) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(3) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(>>) Tj
+T*
+T*
+(3) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(<<) Tj
+T*
+T*
+(3) Tj
+T*
+T*
+(>>) Tj
+T*
+T*
+(3) Tj
+T*
+T*
+(<<) Tj
+T*
+T*
+(3) Tj
+T*
+T*
+(*) Tj
+T*
+T*
+(3) Tj
+T*
+T*
+(Did I miss one <wink>? Out of hundreds of messages, I counted three suggesting such an) Tj
+T*
+(alternative, and extracted the above from them. It would be nice not to need a new) Tj
+T*
+(keyword, but nicer to make) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(very clear ? I don?t want to have to) Tj
+T*
+T*
+(deduce) Tj
+T*
+T*
+(that a yield is occurring from making sense of a previously senseless sequence of keywords) Tj
+T*
+(or operators. Still, if this attracts enough interest, proponents should settle on a) Tj
+T*
+(single consensus suggestion, and Guido will Pronounce on it.) Tj
+T*
+T*
+(Why allow) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(at all? Why not force termination to be spelled) Tj
+T*
+T*
+(raise) Tj
+T*
+T*
+(StopIteration) Tj
+T*
+T*
+(?) Tj
+T*
+T*
+(The mechanics of) Tj
+T*
+T*
+(StopIteration) Tj
+T*
+T*
+(are low-level details, much like the mechanics of) Tj
+T*
+T*
+(IndexError) Tj
+T*
+T*
+(in Python 2.1: the implementation needs to do) Tj
+T*
+T*
+(something) Tj
+T*
+T*
+(well-defined under the covers, and Python exposes these mechanisms for advanced users.) Tj
+T*
+(That?s not an argument for forcing everyone to work at that level, though.) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(means ?I?m done? in any kind of function, and that?s easy to explain and to use. Note that) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(isn?t always equivalent to) Tj
+T*
+T*
+(raise) Tj
+T*
+T*
+(StopIteration) Tj
+T*
+T*
+(in try/except construct, either \(see the ?Specification: Return? section\).) Tj
+T*
+T*
+(Then why not allow an expression on) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(too?) Tj
+T*
+T*
+(Perhaps we will someday. In Icon,) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(expr) Tj
+T*
+T*
+(means both ?I?m done?, and ?but I have one final useful value to return too, and this is) Tj
+T*
+(it?. At the start, and in the absence of compelling uses for) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(expr) Tj
+T*
+T*
+(, it?s simply cleaner to use) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(exclusively for delivering values.) Tj
+T*
+T*
+(BDFL Pronouncements) Tj
+T*
+T*
+(Issue) Tj
+T*
+T*
+(Introduce another new keyword \(say,) Tj
+T*
+T*
+(gen) Tj
+T*
+T*
+(or) Tj
+T*
+T*
+(generator) Tj
+T*
+T*
+(\) in place of) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(, or otherwise alter the syntax, to distinguish generator-functions from non-generator) Tj
+T*
+(functions.) Tj
+T*
+T*
+(Con) Tj
+T*
+T*
+(In practice \(how you think about them\), generators) Tj
+T*
+T*
+(are) Tj
+T*
+T*
+(functions, but with the twist that they?re resumable. The mechanics of how they?re set up) Tj
+T*
+(is a comparatively minor technical issue, and introducing a new keyword would unhelpfully) Tj
+T*
+(overemphasize the mechanics of how generators get started \(a vital but tiny part of a) Tj
+T*
+(generator?s life\).) Tj
+T*
+T*
+(Pro) Tj
+T*
+T*
+(In reality \(how you think about them\), generator-functions are actually factory functions) Tj
+T*
+(that produce generator-iterators as if by magic. In this respect they?re radically) Tj
+T*
+(different from non-generator functions, acting more like a constructor than a function, so) Tj
+T*
+(reusing) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(is at best confusing. A) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(statement buried in the body is not enough warning that the semantics are so different.) Tj
+T*
+T*
+(BDFL) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(it stays. No argument on either side is totally convincing, so I have consulted my) Tj
+T*
+(language designer?s intuition. It tells me that the syntax proposed in the PEP is exactly) Tj
+T*
+(right - not too hot, not too cold. But, like the Oracle at Delphi in Greek mythology, it) Tj
+T*
+(doesn?t tell me why, so I don?t have a rebuttal for the arguments against the PEP syntax.) Tj
+T*
+(The best I can come up with \(apart from agreeing with the rebuttals ? already made\) is) Tj
+T*
+(?FUD?. If this had been part of the language from day one, I very much doubt it would have) Tj
+T*
+(made Andrew Kuchling?s ?Python Warts? page.) Tj
+T*
+T*
+(Reference Implementation) Tj
+T*
+T*
+(The current implementation, in a preliminary state \(no docs, but well tested and solid\),) Tj
+T*
+(is part of Python?s CVS development tree) Tj
+T*
+T*
+([5]) Tj
+T*
+T*
+(. Using this requires that you build Python from source.) Tj
+T*
+T*
+(This was derived from an earlier patch by Neil Schemenauer) Tj
+T*
+T*
+([4]) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(Footnotes and References) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(http://www.stackless.com/) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(2) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(?Iteration Abstraction in Sather? Murer, Omohundro, Stoutamire and Szyperski) Tj
+T*
+T*
+(http://www.icsi.berkeley.edu/~sather/Publications/toplas.html) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(3) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(http://www.cs.arizona.edu/icon/) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(4) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(http://python.ca/nas/python/generator.diff) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(5) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(To experiment with this implementation, check out Python from CVS according to the) Tj
+T*
+(instructions at) Tj
+T*
+T*
+(http://sf.net/cvs/?group_id=5470) Tj
+T*
+T*
+(Note that the std test) Tj
+T*
+T*
+(Lib/test/test_generators.py) Tj
+T*
+T*
+(contains many examples, including all those in this PEP.) Tj
+T*
+T*
+(Copyright) Tj
+T*
+T*
+(This document has been placed in the public domain.) Tj
+T*
+T*
+ET
+endstream
+endobj
+5 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000056 00000 n 
+0000000111 00000 n 
+0000000235 00000 n 
+0000029872 00000 n 
+trailer<< /Size 6 /Root 1 0 R >>
+startxref
+29940
+%%EOF

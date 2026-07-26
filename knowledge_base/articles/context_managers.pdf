@@ -1,0 +1,5426 @@
+%PDF-1.4
+1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj
+2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj
+3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>endobj
+4 0 obj<< /Length 52568 >>stream
+BT
+/F1 11 Tf
+50 780 Td
+14 TL
+(PEP 343 ? The with statement) Tj
+T*
+(PEP 343 ? The with statement) Tj
+T*
+T*
+(PEP 343 ? The ?with? Statement | peps.python.org) Tj
+T*
+T*
+(Following system colour scheme) Tj
+T*
+T*
+(Selected dark colour scheme) Tj
+T*
+T*
+(Selected light colour scheme) Tj
+T*
+T*
+(PEP 343 ? The ?with? Statement) Tj
+T*
+T*
+(PEP 343 ? The ?with? Statement) Tj
+T*
+T*
+(Author) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(Guido van Rossum, Alyssa Coghlan) Tj
+T*
+T*
+(Status) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(Final) Tj
+T*
+T*
+(Type) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(Standards Track) Tj
+T*
+T*
+(Created) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(13-May-2005) Tj
+T*
+T*
+(Python-Version) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(2.5) Tj
+T*
+T*
+(Post-History) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(02-Jun-2005, 16-Oct-2005, 29-Oct-2005, 23-Apr-2006, 01-May-2006, 30-Jul-2006) Tj
+T*
+T*
+(Table of Contents) Tj
+T*
+T*
+(Abstract) Tj
+T*
+T*
+(Author?s Note) Tj
+T*
+T*
+(Introduction) Tj
+T*
+T*
+(Motivation and Summary) Tj
+T*
+T*
+(Use Cases) Tj
+T*
+T*
+(Specification: The ?with? Statement) Tj
+T*
+T*
+(Transition Plan) Tj
+T*
+T*
+(Generator Decorator) Tj
+T*
+T*
+(Context Managers in the Standard Library) Tj
+T*
+T*
+(Standard Terminology) Tj
+T*
+T*
+(Caching Context Managers) Tj
+T*
+T*
+(Resolved Issues) Tj
+T*
+T*
+(Rejected Options) Tj
+T*
+T*
+(Examples) Tj
+T*
+T*
+(Reference Implementation) Tj
+T*
+T*
+(Acknowledgements) Tj
+T*
+T*
+(References) Tj
+T*
+T*
+(Copyright) Tj
+T*
+T*
+(Abstract) Tj
+T*
+T*
+(This PEP adds a new statement ?with? to the Python language to make it possible to factor) Tj
+T*
+(out standard uses of) Tj
+T*
+T*
+(try/finally) Tj
+T*
+T*
+(statements.) Tj
+T*
+T*
+(In this PEP, context managers provide) Tj
+T*
+T*
+(__enter__\(\)) Tj
+T*
+T*
+(and) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(methods that are invoked on entry to and exit from the body of the with statement.) Tj
+T*
+T*
+(Author?s Note) Tj
+T*
+T*
+(This PEP was originally written in first person by Guido, and subsequently updated by) Tj
+T*
+(Alyssa \(Nick\) Coghlan to reflect later discussion on python-dev. Any first person) Tj
+T*
+(references are from Guido?s original.) Tj
+T*
+T*
+(Python?s alpha release cycle revealed terminology problems in this PEP and in the) Tj
+T*
+(associated documentation and implementation) Tj
+T*
+T*
+([13]) Tj
+T*
+T*
+(. The PEP stabilised around the time of the first Python 2.5 beta release.) Tj
+T*
+T*
+(Yes, the verb tense is messed up in a few places. We?ve been working on this PEP for over) Tj
+T*
+(a year now, so things that were originally in the future are now in the past :\)) Tj
+T*
+T*
+(Introduction) Tj
+T*
+T*
+(After a lot of discussion about) Tj
+T*
+T*
+(PEP 340) Tj
+T*
+T*
+(and alternatives, I decided to withdraw) Tj
+T*
+T*
+(PEP 340) Tj
+T*
+T*
+(and proposed a slight variant on PEP 310. After more discussion, I have added back a) Tj
+T*
+(mechanism for raising an exception in a suspended generator using a) Tj
+T*
+T*
+(throw\(\)) Tj
+T*
+T*
+(method, and a) Tj
+T*
+T*
+(close\(\)) Tj
+T*
+T*
+(method which throws a new GeneratorExit exception; these additions were first proposed on) Tj
+T*
+(python-dev in) Tj
+T*
+T*
+([2]) Tj
+T*
+T*
+(and universally approved of. I?m also changing the keyword to ?with?.) Tj
+T*
+T*
+(After acceptance of this PEP, the following PEPs were rejected due to overlap:) Tj
+T*
+T*
+(PEP 310) Tj
+T*
+T*
+(, Reliable Acquisition/Release Pairs. This is the original with-statement proposal.) Tj
+T*
+T*
+(PEP 319) Tj
+T*
+T*
+(, Python Synchronize/Asynchronize Block. Its use cases can be covered by the current PEP) Tj
+T*
+(by providing suitable with-statement controllers: for ?synchronize? we can use the) Tj
+T*
+(?locking? template from example 1; for ?asynchronize? we can use a similar ?unlocking?) Tj
+T*
+(template. I don?t think having an ?anonymous? lock associated with a code block is all) Tj
+T*
+(that important; in fact it may be better to always be explicit about the mutex being used.) Tj
+T*
+T*
+(PEP 340) Tj
+T*
+T*
+(and) Tj
+T*
+T*
+(PEP 346) Tj
+T*
+T*
+(also overlapped with this PEP, but were voluntarily withdrawn when this PEP was submitted.) Tj
+T*
+T*
+(Some discussion of earlier incarnations of this PEP took place on the Python Wiki) Tj
+T*
+T*
+([3]) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(Motivation and Summary) Tj
+T*
+T*
+(PEP 340) Tj
+T*
+T*
+(, Anonymous Block Statements, combined many powerful ideas: using generators as block) Tj
+T*
+(templates, adding exception handling and finalization to generators, and more. Besides) Tj
+T*
+(praise it received a lot of opposition from people who didn?t like the fact that it was,) Tj
+T*
+(under the covers, a \(potential\) looping construct. This meant that break and continue in a) Tj
+T*
+(block-statement would break or continue the block-statement, even if it was used as a) Tj
+T*
+(non-looping resource management tool.) Tj
+T*
+T*
+(But the final blow came when I read Raymond Chen?s rant about flow-control macros) Tj
+T*
+T*
+([1]) Tj
+T*
+T*
+(. Raymond argues convincingly that hiding flow control in macros makes your code) Tj
+T*
+(inscrutable, and I find that his argument applies to Python as well as to C. I realized) Tj
+T*
+(that) Tj
+T*
+T*
+(PEP 340) Tj
+T*
+T*
+(templates can hide all sorts of control flow; for example, its example 4 \() Tj
+T*
+T*
+(auto_retry\(\)) Tj
+T*
+T*
+(\) catches exceptions and repeats the block up to three times.) Tj
+T*
+T*
+(However, the with-statement of) Tj
+T*
+T*
+(PEP 310) Tj
+T*
+T*
+(does) Tj
+T*
+T*
+(not) Tj
+T*
+T*
+(hide control flow, in my view: while a finally-suite temporarily suspends the control) Tj
+T*
+(flow, in the end, the control flow resumes as if the finally-suite wasn?t there at all.) Tj
+T*
+T*
+(Remember,) Tj
+T*
+T*
+(PEP 310) Tj
+T*
+T*
+(proposes roughly this syntax \(the ?VAR =? part is optional\):) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(VAR) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(EXPR) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(BLOCK) Tj
+T*
+T*
+(which roughly translates into this:) Tj
+T*
+T*
+(VAR) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(EXPR) Tj
+T*
+T*
+(VAR) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(__enter__) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(BLOCK) Tj
+T*
+T*
+(finally) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(VAR) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(__exit__) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(Now consider this example:) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(open) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+("/etc/passwd") Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(BLOCK1) Tj
+T*
+T*
+(BLOCK2) Tj
+T*
+T*
+(Here, just as if the first line was ?if True? instead, we know that if) Tj
+T*
+T*
+(BLOCK1) Tj
+T*
+T*
+(completes without an exception, BLOCK2 will be reached; and if) Tj
+T*
+T*
+(BLOCK1) Tj
+T*
+T*
+(raises an exception or executes a non-local goto \(a break, continue or return\),) Tj
+T*
+T*
+(BLOCK2) Tj
+T*
+T*
+(is) Tj
+T*
+T*
+(not) Tj
+T*
+T*
+(reached. The magic added by the with-statement at the end doesn?t affect this.) Tj
+T*
+T*
+(\(You may ask, what if a bug in the) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(method causes an exception? Then all is lost ? but this is no worse than with other) Tj
+T*
+(exceptions; the nature of exceptions is that they can happen) Tj
+T*
+T*
+(anywhere) Tj
+T*
+T*
+(, and you just have to live with that. Even if you write bug-free code, a) Tj
+T*
+(KeyboardInterrupt exception can still cause it to exit between any two virtual machine) Tj
+T*
+(opcodes.\)) Tj
+T*
+T*
+(This argument almost led me to endorse) Tj
+T*
+T*
+(PEP 310) Tj
+T*
+T*
+(, but I had one idea left from the) Tj
+T*
+T*
+(PEP 340) Tj
+T*
+T*
+(euphoria that I wasn?t ready to drop: using generators as ?templates? for abstractions) Tj
+T*
+(like acquiring and releasing a lock or opening and closing a file is a powerful idea, as) Tj
+T*
+(can be seen by looking at the examples in that PEP.) Tj
+T*
+T*
+(Inspired by a counter-proposal to) Tj
+T*
+T*
+(PEP 340) Tj
+T*
+T*
+(by Phillip Eby I tried to create a decorator that would turn a suitable generator into an) Tj
+T*
+(object with the necessary) Tj
+T*
+T*
+(__enter__\(\)) Tj
+T*
+T*
+(and) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(methods. Here I ran into a snag: while it wasn?t too hard for the locking example, it was) Tj
+T*
+(impossible to do this for the opening example. The idea was to define the template like) Tj
+T*
+(this:) Tj
+T*
+T*
+(@contextmanager) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(opening) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(filename) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(open) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(filename) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(finally) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(close) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(and used it like this:) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(opening) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(filename) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(read) Tj
+T*
+T*
+(data) Tj
+T*
+T*
+(from) Tj
+T*
+T*
+(f...) Tj
+T*
+T*
+(The problem is that in) Tj
+T*
+T*
+(PEP 310) Tj
+T*
+T*
+(, the result of calling) Tj
+T*
+T*
+(EXPR) Tj
+T*
+T*
+(is assigned directly to) Tj
+T*
+T*
+(VAR) Tj
+T*
+T*
+(, and then) Tj
+T*
+T*
+(VAR) Tj
+T*
+T*
+(?s) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(method is called upon exit from) Tj
+T*
+T*
+(BLOCK1) Tj
+T*
+T*
+(. But here,) Tj
+T*
+T*
+(VAR) Tj
+T*
+T*
+(clearly needs to receive the opened file, and that would mean that) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(would have to be a method on the file.) Tj
+T*
+T*
+(While this can be solved using a proxy class, this is awkward and made me realize that a) Tj
+T*
+(slightly different translation would make writing the desired decorator a piece of cake:) Tj
+T*
+(let) Tj
+T*
+T*
+(VAR) Tj
+T*
+T*
+(receive the result from calling the) Tj
+T*
+T*
+(__enter__\(\)) Tj
+T*
+T*
+(method, and save the value of) Tj
+T*
+T*
+(EXPR) Tj
+T*
+T*
+(to call its) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(method later. Then the decorator can return an instance of a wrapper class whose) Tj
+T*
+T*
+(__enter__\(\)) Tj
+T*
+T*
+(method calls the generator?s) Tj
+T*
+T*
+(next\(\)) Tj
+T*
+T*
+(method and returns whatever) Tj
+T*
+T*
+(next\(\)) Tj
+T*
+T*
+(returns; the wrapper instance?s) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(method calls) Tj
+T*
+T*
+(next\(\)) Tj
+T*
+T*
+(again but expects it to raise StopIteration. \(Details below in the section Optional) Tj
+T*
+(Generator Decorator.\)) Tj
+T*
+T*
+(So now the final hurdle was that the) Tj
+T*
+T*
+(PEP 310) Tj
+T*
+T*
+(syntax:) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(VAR) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(EXPR) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(BLOCK1) Tj
+T*
+T*
+(would be deceptive, since) Tj
+T*
+T*
+(VAR) Tj
+T*
+T*
+(does) Tj
+T*
+T*
+(not) Tj
+T*
+T*
+(receive the value of) Tj
+T*
+T*
+(EXPR) Tj
+T*
+T*
+(. Borrowing from) Tj
+T*
+T*
+(PEP 340) Tj
+T*
+T*
+(, it was an easy step to:) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(EXPR) Tj
+T*
+T*
+(as) Tj
+T*
+T*
+(VAR) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(BLOCK1) Tj
+T*
+T*
+(Additional discussion showed that people really liked being able to ?see? the exception in) Tj
+T*
+(the generator, even if it was only to log it; the generator is not allowed to yield) Tj
+T*
+(another value, since the with-statement should not be usable as a loop \(raising a) Tj
+T*
+(different exception is marginally acceptable\). To enable this, a new) Tj
+T*
+T*
+(throw\(\)) Tj
+T*
+T*
+(method for generators is proposed, which takes one to three arguments representing an) Tj
+T*
+(exception in the usual fashion \(type, value, traceback\) and raises it at the point where) Tj
+T*
+(the generator is suspended.) Tj
+T*
+T*
+(Once we have this, it is a small step to proposing another generator method,) Tj
+T*
+T*
+(close\(\)) Tj
+T*
+T*
+(, which calls) Tj
+T*
+T*
+(throw\(\)) Tj
+T*
+T*
+(with a special exception,) Tj
+T*
+T*
+(GeneratorExit) Tj
+T*
+T*
+(. This tells the generator to exit, and from there it?s another small step to proposing) Tj
+T*
+(that) Tj
+T*
+T*
+(close\(\)) Tj
+T*
+T*
+(be called automatically when the generator is garbage-collected.) Tj
+T*
+T*
+(Then, finally, we can allow a yield-statement inside a try-finally statement, since we can) Tj
+T*
+(now guarantee that the finally-clause will \(eventually\) be executed. The usual cautions) Tj
+T*
+(about finalization apply ? the process may be terminated abruptly without finalizing any) Tj
+T*
+(objects, and objects may be kept alive forever by cycles or memory leaks in the) Tj
+T*
+(application \(as opposed to cycles or leaks in the Python implementation, which are taken) Tj
+T*
+(care of by GC\).) Tj
+T*
+T*
+(Note that we?re not guaranteeing that the finally-clause is executed immediately after the) Tj
+T*
+(generator object becomes unused, even though this is how it will work in CPython. This is) Tj
+T*
+(similar to auto-closing files: while a reference-counting implementation like CPython) Tj
+T*
+(deallocates an object as soon as the last reference to it goes away, implementations that) Tj
+T*
+(use other GC algorithms do not make the same guarantee. This applies to Jython,) Tj
+T*
+(IronPython, and probably to Python running on Parrot.) Tj
+T*
+T*
+(\(The details of the changes made to generators can now be found in) Tj
+T*
+T*
+(PEP 342) Tj
+T*
+T*
+(rather than in the current PEP\)) Tj
+T*
+T*
+(Use Cases) Tj
+T*
+T*
+(See the Examples section near the end.) Tj
+T*
+T*
+(Specification: The ?with? Statement) Tj
+T*
+T*
+(A new statement is proposed with the syntax:) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(EXPR) Tj
+T*
+T*
+(as) Tj
+T*
+T*
+(VAR) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(BLOCK) Tj
+T*
+T*
+(Here, ?with? and ?as? are new keywords;) Tj
+T*
+T*
+(EXPR) Tj
+T*
+T*
+(is an arbitrary expression \(but not an expression-list\) and) Tj
+T*
+T*
+(VAR) Tj
+T*
+T*
+(is a single assignment target. It can) Tj
+T*
+T*
+(not) Tj
+T*
+T*
+(be a comma-separated sequence of variables, but it) Tj
+T*
+T*
+(can) Tj
+T*
+T*
+(be a) Tj
+T*
+T*
+(parenthesized) Tj
+T*
+T*
+(comma-separated sequence of variables. \(This restriction makes a future extension possible) Tj
+T*
+(of the syntax to have multiple comma-separated resources, each with its own optional) Tj
+T*
+(as-clause.\)) Tj
+T*
+T*
+(The ?as VAR? part is optional.) Tj
+T*
+T*
+(The translation of the above statement is:) Tj
+T*
+T*
+(mgr) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(EXPR) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(exit) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(type) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(mgr) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(__exit__) Tj
+T*
+T*
+(# Not calling it yet) Tj
+T*
+T*
+(value) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(type) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(mgr) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(__enter__) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(mgr) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(exc) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(True) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(VAR) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(value) Tj
+T*
+T*
+(# Only if "as VAR" is present) Tj
+T*
+T*
+(BLOCK) Tj
+T*
+T*
+(except) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(# The exceptional case is handled here) Tj
+T*
+T*
+(exc) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(False) Tj
+T*
+T*
+(if) Tj
+T*
+T*
+(not) Tj
+T*
+T*
+(exit) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(mgr) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(*) Tj
+T*
+T*
+(sys) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(exc_info) Tj
+T*
+T*
+(\(\)\):) Tj
+T*
+T*
+(raise) Tj
+T*
+T*
+(# The exception is swallowed if exit\(\) returns true) Tj
+T*
+T*
+(finally) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(# The normal and non-local-goto cases are handled here) Tj
+T*
+T*
+(if) Tj
+T*
+T*
+(exc) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(exit) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(mgr) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(Here, the lowercase variables \(mgr, exit, value, exc\) are internal variables and not) Tj
+T*
+(accessible to the user; they will most likely be implemented as special registers or stack) Tj
+T*
+(positions.) Tj
+T*
+T*
+(The details of the above translation are intended to prescribe the exact semantics. If) Tj
+T*
+(either of the relevant methods are not found as expected, the interpreter will raise) Tj
+T*
+T*
+(AttributeError) Tj
+T*
+T*
+(, in the order that they are tried \() Tj
+T*
+T*
+(__exit__) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(__enter__) Tj
+T*
+T*
+(\). Similarly, if any of the calls raises an exception, the effect is exactly as it would) Tj
+T*
+(be in the above code. Finally, if) Tj
+T*
+T*
+(BLOCK) Tj
+T*
+T*
+(contains a break, continue or return statement, the) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(method is called with three None arguments just as if) Tj
+T*
+T*
+(BLOCK) Tj
+T*
+T*
+(completed normally. \(I.e. these ?pseudo-exceptions? are not seen as exceptions by) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(.\)) Tj
+T*
+T*
+(If the ?as VAR? part of the syntax is omitted, the ?VAR =? part of the translation is) Tj
+T*
+(omitted \(but) Tj
+T*
+T*
+(mgr.__enter__\(\)) Tj
+T*
+T*
+(is still called\).) Tj
+T*
+T*
+(The calling convention for) Tj
+T*
+T*
+(mgr.__exit__\(\)) Tj
+T*
+T*
+(is as follows. If the finally-suite was reached through normal completion of) Tj
+T*
+T*
+(BLOCK) Tj
+T*
+T*
+(or through a non-local goto \(a break, continue or return statement in) Tj
+T*
+T*
+(BLOCK) Tj
+T*
+T*
+(\),) Tj
+T*
+T*
+(mgr.__exit__\(\)) Tj
+T*
+T*
+(is called with three) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(arguments. If the finally-suite was reached through an exception raised in) Tj
+T*
+T*
+(BLOCK) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(mgr.__exit__\(\)) Tj
+T*
+T*
+(is called with three arguments representing the exception type, value, and traceback.) Tj
+T*
+T*
+(IMPORTANT: if) Tj
+T*
+T*
+(mgr.__exit__\(\)) Tj
+T*
+T*
+(returns a ?true? value, the exception is ?swallowed?. That is, if it returns ?true?,) Tj
+T*
+(execution continues at the next statement after the with-statement, even if an exception) Tj
+T*
+(happened inside the with-statement. However, if the with-statement was left via a) Tj
+T*
+(non-local goto \(break, continue or return\), this non-local return is resumed when) Tj
+T*
+T*
+(mgr.__exit__\(\)) Tj
+T*
+T*
+(returns regardless of the return value. The motivation for this detail is to make it) Tj
+T*
+(possible for) Tj
+T*
+T*
+(mgr.__exit__\(\)) Tj
+T*
+T*
+(to swallow exceptions, without making it too easy \(since the default return value,) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(, is false and this causes the exception to be re-raised\). The main use case for) Tj
+T*
+(swallowing exceptions is to make it possible to write the) Tj
+T*
+T*
+(@contextmanager) Tj
+T*
+T*
+(decorator so that a try/except block in a decorated generator behaves exactly as if the) Tj
+T*
+(body of the generator were expanded in-line at the place of the with-statement.) Tj
+T*
+T*
+(The motivation for passing the exception details to) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(, as opposed to the argument-less) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(from) Tj
+T*
+T*
+(PEP 310) Tj
+T*
+T*
+(, was given by the) Tj
+T*
+T*
+(transactional\(\)) Tj
+T*
+T*
+(use case, example 3 below. The template in that example must commit or roll back the) Tj
+T*
+(transaction depending on whether an exception occurred or not. Rather than just having a) Tj
+T*
+(boolean flag indicating whether an exception occurred, we pass the complete exception) Tj
+T*
+(information, for the benefit of an exception-logging facility for example. Relying on) Tj
+T*
+T*
+(sys.exc_info\(\)) Tj
+T*
+T*
+(to get at the exception information was rejected;) Tj
+T*
+T*
+(sys.exc_info\(\)) Tj
+T*
+T*
+(has very complex semantics and it is perfectly possible that it returns the exception) Tj
+T*
+(information for an exception that was caught ages ago. It was also proposed to add an) Tj
+T*
+(additional boolean to distinguish between reaching the end of) Tj
+T*
+T*
+(BLOCK) Tj
+T*
+T*
+(and a non-local goto. This was rejected as too complex and unnecessary; a non-local goto) Tj
+T*
+(should be considered unexceptional for the purposes of a database transaction roll-back) Tj
+T*
+(decision.) Tj
+T*
+T*
+(To facilitate chaining of contexts in Python code that directly manipulates context) Tj
+T*
+(managers,) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(methods should) Tj
+T*
+T*
+(not) Tj
+T*
+T*
+(re-raise the error that is passed in to them. It is always the responsibility of the) Tj
+T*
+T*
+(caller) Tj
+T*
+T*
+(of the) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(method to do any reraising in that case.) Tj
+T*
+T*
+(That way, if the caller needs to tell whether the) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(invocation) Tj
+T*
+T*
+(failed) Tj
+T*
+T*
+(\(as opposed to successfully cleaning up before propagating the original error\), it can do) Tj
+T*
+(so.) Tj
+T*
+T*
+(If) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(returns without an error, this can then be interpreted as success of the) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(method itself \(regardless of whether or not the original error is to be propagated or) Tj
+T*
+(suppressed\).) Tj
+T*
+T*
+(However, if) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(propagates an exception to its caller, this means that) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(itself) Tj
+T*
+T*
+(has failed. Thus,) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(methods should avoid raising errors unless they have actually failed. \(And allowing the) Tj
+T*
+(original error to proceed isn?t a failure.\)) Tj
+T*
+T*
+(Transition Plan) Tj
+T*
+T*
+(In Python 2.5, the new syntax will only be recognized if a future statement is present:) Tj
+T*
+T*
+(from) Tj
+T*
+T*
+(__future__) Tj
+T*
+T*
+(import) Tj
+T*
+T*
+(with_statement) Tj
+T*
+T*
+(This will make both ?with? and ?as? keywords. Without the future statement, using ?with?) Tj
+T*
+(or ?as? as an identifier will cause a Warning to be issued to stderr.) Tj
+T*
+T*
+(In Python 2.6, the new syntax will always be recognized; ?with? and ?as? are always) Tj
+T*
+(keywords.) Tj
+T*
+T*
+(Generator Decorator) Tj
+T*
+T*
+(With) Tj
+T*
+T*
+(PEP 342) Tj
+T*
+T*
+(accepted, it is possible to write a decorator that makes it possible to use a generator) Tj
+T*
+(that yields exactly once to control a with-statement. Here?s a sketch of such a decorator:) Tj
+T*
+T*
+(class) Tj
+T*
+T*
+(GeneratorContextManager) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(object) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(__init__) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(gen) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(gen) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(gen) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(__enter__) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(gen) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(next) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(except) Tj
+T*
+T*
+(StopIteration) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(raise) Tj
+T*
+T*
+(RuntimeError) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+("generator didn't yield") Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(__exit__) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(type) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(value) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(traceback) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(if) Tj
+T*
+T*
+(type) Tj
+T*
+T*
+(is) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(gen) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(next) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(except) Tj
+T*
+T*
+(StopIteration) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(else) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(raise) Tj
+T*
+T*
+(RuntimeError) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+("generator didn't stop") Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(else) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(gen) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(throw) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(type) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(value) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(traceback) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(raise) Tj
+T*
+T*
+(RuntimeError) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+("generator didn't stop after throw\(\)") Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(except) Tj
+T*
+T*
+(StopIteration) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(True) Tj
+T*
+T*
+(except) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(# only re-raise if it's *not* the exception that was) Tj
+T*
+T*
+(# passed to throw\(\), because __exit__\(\) must not raise) Tj
+T*
+T*
+(# an exception unless __exit__\(\) itself failed. But) Tj
+T*
+T*
+(# throw\(\) has to raise the exception to signal) Tj
+T*
+T*
+(# propagation, so this fixes the impedance mismatch) Tj
+T*
+T*
+(# between the throw\(\) protocol and the __exit__\(\)) Tj
+T*
+T*
+(# protocol.) Tj
+T*
+T*
+(#) Tj
+T*
+T*
+(if) Tj
+T*
+T*
+(sys) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(exc_info) Tj
+T*
+T*
+(\(\)[) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(is) Tj
+T*
+T*
+(not) Tj
+T*
+T*
+(value) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(raise) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(contextmanager) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(func) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(helper) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(*) Tj
+T*
+T*
+(args) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(**) Tj
+T*
+T*
+(kwds) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(GeneratorContextManager) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(func) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(*) Tj
+T*
+T*
+(args) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(**) Tj
+T*
+T*
+(kwds) Tj
+T*
+T*
+(\)\)) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(helper) Tj
+T*
+T*
+(This decorator could be used as follows:) Tj
+T*
+T*
+(@contextmanager) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(opening) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(filename) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(open) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(filename) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(# IOError is untouched by GeneratorContext) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(finally) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(close) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(# Ditto for errors here \(however unlikely\)) Tj
+T*
+T*
+(A robust implementation of this decorator will be made part of the standard library.) Tj
+T*
+T*
+(Context Managers in the Standard Library) Tj
+T*
+T*
+(It would be possible to endow certain objects, like files, sockets, and locks, with) Tj
+T*
+T*
+(__enter__\(\)) Tj
+T*
+T*
+(and) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(methods so that instead of writing:) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(locking) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(myLock) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(BLOCK) Tj
+T*
+T*
+(one could write simply:) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(myLock) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(BLOCK) Tj
+T*
+T*
+(I think we should be careful with this; it could lead to mistakes like:) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(open) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(filename) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(BLOCK1) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(BLOCK2) Tj
+T*
+T*
+(which does not do what one might think \(f is closed before) Tj
+T*
+T*
+(BLOCK2) Tj
+T*
+T*
+(is entered\).) Tj
+T*
+T*
+(OTOH such mistakes are easily diagnosed; for example, the generator context decorator) Tj
+T*
+(above raises) Tj
+T*
+T*
+(RuntimeError) Tj
+T*
+T*
+(when a second with-statement calls) Tj
+T*
+T*
+(f.__enter__\(\)) Tj
+T*
+T*
+(again. A similar error can be raised if) Tj
+T*
+T*
+(__enter__) Tj
+T*
+T*
+(is invoked on a closed file object.) Tj
+T*
+T*
+(For Python 2.5, the following types have been identified as context managers:) Tj
+T*
+T*
+(-) Tj
+T*
+T*
+(file) Tj
+T*
+T*
+(-) Tj
+T*
+T*
+(thread) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(LockType) Tj
+T*
+T*
+(-) Tj
+T*
+T*
+(threading) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(Lock) Tj
+T*
+T*
+(-) Tj
+T*
+T*
+(threading) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(RLock) Tj
+T*
+T*
+(-) Tj
+T*
+T*
+(threading) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(Condition) Tj
+T*
+T*
+(-) Tj
+T*
+T*
+(threading) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(Semaphore) Tj
+T*
+T*
+(-) Tj
+T*
+T*
+(threading) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(BoundedSemaphore) Tj
+T*
+T*
+(A context manager will also be added to the decimal module to support using a local) Tj
+T*
+(decimal arithmetic context within the body of a with statement, automatically restoring) Tj
+T*
+(the original context when the with statement is exited.) Tj
+T*
+T*
+(Standard Terminology) Tj
+T*
+T*
+(This PEP proposes that the protocol consisting of the) Tj
+T*
+T*
+(__enter__\(\)) Tj
+T*
+T*
+(and) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(methods be known as the ?context management protocol?, and that objects that implement) Tj
+T*
+(that protocol be known as ?context managers?.) Tj
+T*
+T*
+([4]) Tj
+T*
+T*
+(The expression immediately following the with keyword in the statement is a ?context) Tj
+T*
+(expression? as that expression provides the main clue as to the runtime environment the) Tj
+T*
+(context manager establishes for the duration of the statement body.) Tj
+T*
+T*
+(The code in the body of the with statement and the variable name \(or names\) after the as) Tj
+T*
+(keyword don?t really have special terms at this point in time. The general terms) Tj
+T*
+(?statement body? and ?target list? can be used, prefixing with ?with? or ?with statement?) Tj
+T*
+(if the terms would otherwise be unclear.) Tj
+T*
+T*
+(Given the existence of objects such as the decimal module?s arithmetic context, the term) Tj
+T*
+(?context? is unfortunately ambiguous. If necessary, it can be made more specific by using) Tj
+T*
+(the terms ?context manager? for the concrete object created by the context expression and) Tj
+T*
+(?runtime context? or \(preferably\) ?runtime environment? for the actual state modifications) Tj
+T*
+(made by the context manager. When simply discussing use of the with statement, the) Tj
+T*
+(ambiguity shouldn?t matter too much as the context expression fully defines the changes) Tj
+T*
+(made to the runtime environment. The distinction is more important when discussing the) Tj
+T*
+(mechanics of the with statement itself and how to go about actually implementing context) Tj
+T*
+(managers.) Tj
+T*
+T*
+(Caching Context Managers) Tj
+T*
+T*
+(Many context managers \(such as files and generator-based contexts\) will be single-use) Tj
+T*
+(objects. Once the) Tj
+T*
+T*
+(__exit__\(\)) Tj
+T*
+T*
+(method has been called, the context manager will no longer be in a usable state \(e.g. the) Tj
+T*
+(file has been closed, or the underlying generator has finished execution\).) Tj
+T*
+T*
+(Requiring a fresh manager object for each with statement is the easiest way to avoid) Tj
+T*
+(problems with multi-threaded code and nested with statements trying to use the same) Tj
+T*
+(context manager. It isn?t coincidental that all of the standard library context managers) Tj
+T*
+(that support reuse come from the threading module - they?re all already designed to deal) Tj
+T*
+(with the problems created by threaded and nested usage.) Tj
+T*
+T*
+(This means that in order to save a context manager with particular initialisation) Tj
+T*
+(arguments to be used in multiple with statements, it will typically be necessary to store) Tj
+T*
+(it in a zero-argument callable that is then called in the context expression of each) Tj
+T*
+(statement rather than caching the context manager directly.) Tj
+T*
+T*
+(When this restriction does not apply, the documentation of the affected context manager) Tj
+T*
+(should make that clear.) Tj
+T*
+T*
+(Resolved Issues) Tj
+T*
+T*
+(The following issues were resolved by BDFL approval \(and a lack of any major objections on) Tj
+T*
+(python-dev\).) Tj
+T*
+T*
+(What exception should) Tj
+T*
+T*
+(GeneratorContextManager) Tj
+T*
+T*
+(raise when the underlying generator-iterator misbehaves? The following quote is the reason) Tj
+T*
+(behind Guido?s choice of) Tj
+T*
+T*
+(RuntimeError) Tj
+T*
+T*
+(for both this and for the generator) Tj
+T*
+T*
+(close\(\)) Tj
+T*
+T*
+(method in) Tj
+T*
+T*
+(PEP 342) Tj
+T*
+T*
+(\(from) Tj
+T*
+T*
+([8]) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(?I?d rather not introduce a new exception class just for this purpose, since it?s not an) Tj
+T*
+(exception that I want people to catch: I want it to turn into a traceback which is seen by) Tj
+T*
+(the programmer who then fixes the code. So now I believe they should both raise) Tj
+T*
+T*
+(RuntimeError) Tj
+T*
+T*
+(. There are some precedents for that: it?s raised by the core Python code in situations) Tj
+T*
+(where endless recursion is detected, and for uninitialized objects \(and for a variety of) Tj
+T*
+(miscellaneous conditions\).?) Tj
+T*
+T*
+(It is fine to raise) Tj
+T*
+T*
+(AttributeError) Tj
+T*
+T*
+(instead of) Tj
+T*
+T*
+(TypeError) Tj
+T*
+T*
+(if the relevant methods aren?t present on a class involved in a with statement. The fact) Tj
+T*
+(that the abstract object C API raises) Tj
+T*
+T*
+(TypeError) Tj
+T*
+T*
+(rather than) Tj
+T*
+T*
+(AttributeError) Tj
+T*
+T*
+(is an accident of history, rather than a deliberate design decision) Tj
+T*
+T*
+([11]) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(Objects with) Tj
+T*
+T*
+(__enter__/__exit__) Tj
+T*
+T*
+(methods are called ?context managers? and the decorator to convert a generator function) Tj
+T*
+(into a context manager factory is) Tj
+T*
+T*
+(contextlib.contextmanager) Tj
+T*
+T*
+(. There were some other suggestions) Tj
+T*
+T*
+([15]) Tj
+T*
+T*
+(during the 2.5 release cycle but no compelling arguments for switching away from the terms) Tj
+T*
+(that had been used in the PEP implementation were made.) Tj
+T*
+T*
+(Rejected Options) Tj
+T*
+T*
+(For several months, the PEP prohibited suppression of exceptions in order to avoid hidden) Tj
+T*
+(flow control. Implementation revealed this to be a right royal pain, so Guido restored the) Tj
+T*
+(ability) Tj
+T*
+T*
+([12]) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(Another aspect of the PEP that caused no end of questions and terminology debates was) Tj
+T*
+(providing a) Tj
+T*
+T*
+(__context__\(\)) Tj
+T*
+T*
+(method that was analogous to an iterable?s) Tj
+T*
+T*
+(__iter__\(\)) Tj
+T*
+T*
+(method) Tj
+T*
+T*
+([5]) Tj
+T*
+T*
+([7]) Tj
+T*
+T*
+([9]) Tj
+T*
+T*
+(. The ongoing problems) Tj
+T*
+T*
+([10]) Tj
+T*
+T*
+([12]) Tj
+T*
+T*
+(with explaining what it was and why it was and how it was meant to work eventually lead to) Tj
+T*
+(Guido killing the concept outright) Tj
+T*
+T*
+([14]) Tj
+T*
+T*
+(\(and there was much rejoicing!\).) Tj
+T*
+T*
+(The notion of using the) Tj
+T*
+T*
+(PEP 342) Tj
+T*
+T*
+(generator API directly to define the with statement was also briefly entertained) Tj
+T*
+T*
+([6]) Tj
+T*
+T*
+(, but quickly dismissed as making it too difficult to write non-generator based context) Tj
+T*
+(managers.) Tj
+T*
+T*
+(Examples) Tj
+T*
+T*
+(The generator based examples rely on) Tj
+T*
+T*
+(PEP 342) Tj
+T*
+T*
+(. Also, some of the examples are unnecessary in practice, as the appropriate objects, such) Tj
+T*
+(as) Tj
+T*
+T*
+(threading.RLock) Tj
+T*
+T*
+(, are able to be used directly in with statements.) Tj
+T*
+T*
+(The tense used in the names of the example contexts is not arbitrary. Past tense \(?-ed?\)) Tj
+T*
+(is used when the name refers to an action which is done in the) Tj
+T*
+T*
+(__enter__) Tj
+T*
+T*
+(method and undone in the) Tj
+T*
+T*
+(__exit__) Tj
+T*
+T*
+(method. Progressive tense \(?-ing?\) is used when the name refers to an action which is to) Tj
+T*
+(be done in the) Tj
+T*
+T*
+(__exit__) Tj
+T*
+T*
+(method.) Tj
+T*
+T*
+(A template for ensuring that a lock, acquired at the start of a block, is released when) Tj
+T*
+(the block is left:) Tj
+T*
+T*
+(@contextmanager) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(locked) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(lock) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(lock) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(acquire) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(finally) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(lock) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(release) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(Used as follows:) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(locked) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(myLock) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(# Code here executes with myLock held. The lock is) Tj
+T*
+T*
+(# guaranteed to be released when the block is left \(even) Tj
+T*
+T*
+(# if via return or by an uncaught exception\).) Tj
+T*
+T*
+(A template for opening a file that ensures the file is closed when the block is left:) Tj
+T*
+T*
+(@contextmanager) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(opened) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(filename) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(mode) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+("r") Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(open) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(filename) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(mode) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(finally) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(close) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(Used as follows:) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(opened) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+("/etc/passwd") Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(as) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(for) Tj
+T*
+T*
+(line) Tj
+T*
+T*
+(in) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(print) Tj
+T*
+T*
+(line) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(rstrip) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(A template for committing or rolling back a database transaction:) Tj
+T*
+T*
+(@contextmanager) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(transaction) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(db) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(db) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(begin) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(except) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(db) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(rollback) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(raise) Tj
+T*
+T*
+(else) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(db) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(commit) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(Example 1 rewritten without a generator:) Tj
+T*
+T*
+(class) Tj
+T*
+T*
+(locked) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(__init__) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(lock) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(lock) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(lock) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(__enter__) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(lock) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(acquire) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(__exit__) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(type) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(value) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(tb) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(lock) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(release) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(\(This example is easily modified to implement the other relatively stateless examples; it) Tj
+T*
+(shows that it is easy to avoid the need for a generator if no special state needs to be) Tj
+T*
+(preserved.\)) Tj
+T*
+T*
+(Redirect stdout temporarily:) Tj
+T*
+T*
+(@contextmanager) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(stdout_redirected) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(new_stdout) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(save_stdout) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(sys) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(stdout) Tj
+T*
+T*
+(sys) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(stdout) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(new_stdout) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(finally) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(sys) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(stdout) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(save_stdout) Tj
+T*
+T*
+(Used as follows:) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(opened) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(filename) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+("w") Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(as) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(stdout_redirected) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(print) Tj
+T*
+T*
+("Hello world") Tj
+T*
+T*
+(This isn?t thread-safe, of course, but neither is doing this same dance manually. In) Tj
+T*
+(single-threaded programs \(for example, in scripts\) it is a popular way of doing things.) Tj
+T*
+T*
+(A variant on) Tj
+T*
+T*
+(opened\(\)) Tj
+T*
+T*
+(that also returns an error condition:) Tj
+T*
+T*
+(@contextmanager) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(opened_w_error) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(filename) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(mode) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+("r") Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(open) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(filename) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(mode) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(except) Tj
+T*
+T*
+(IOError) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(err) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(err) Tj
+T*
+T*
+(else) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(finally) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(close) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(Used as follows:) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(opened_w_error) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+("/etc/passwd") Tj
+T*
+T*
+(,) Tj
+T*
+T*
+("a") Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(as) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(err) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(if) Tj
+T*
+T*
+(err) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(print) Tj
+T*
+T*
+("IOError:") Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(err) Tj
+T*
+T*
+(else) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(write) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+("guido::0:0::/:/bin/sh) Tj
+T*
+T*
+(\\n) Tj
+T*
+T*
+(") Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(Another useful example would be an operation that blocks signals. The use could be like) Tj
+T*
+(this:) Tj
+T*
+T*
+(import) Tj
+T*
+T*
+(signal) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(signal) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(blocked) Tj
+T*
+T*
+(\(\):) Tj
+T*
+T*
+(# code executed without worrying about signals) Tj
+T*
+T*
+(An optional argument might be a list of signals to be blocked; by default all signals are) Tj
+T*
+(blocked. The implementation is left as an exercise to the reader.) Tj
+T*
+T*
+(Another use for this feature is the Decimal context. Here?s a simple example, after one) Tj
+T*
+(posted by Michael Chermside:) Tj
+T*
+T*
+(import) Tj
+T*
+T*
+(decimal) Tj
+T*
+T*
+(@contextmanager) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(extra_precision) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(places) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(2) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(c) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(decimal) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(getcontext) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(saved_prec) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(c) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(prec) Tj
+T*
+T*
+(c) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(prec) Tj
+T*
+T*
+(+=) Tj
+T*
+T*
+(places) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(finally) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(c) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(prec) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(saved_prec) Tj
+T*
+T*
+(Sample usage \(adapted from the Python Library Reference\):) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(sin) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(x) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+("Return the sine of x as measured in radians.") Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(extra_precision) Tj
+T*
+T*
+(\(\):) Tj
+T*
+T*
+(i) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(lasts) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(s) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(fact) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(num) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(sign) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(0) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(x) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(x) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(while) Tj
+T*
+T*
+(s) Tj
+T*
+T*
+(!=) Tj
+T*
+T*
+(lasts) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(lasts) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(s) Tj
+T*
+T*
+(i) Tj
+T*
+T*
+(+=) Tj
+T*
+T*
+(2) Tj
+T*
+T*
+(fact) Tj
+T*
+T*
+(*=) Tj
+T*
+T*
+(i) Tj
+T*
+T*
+(*) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(i) Tj
+T*
+T*
+(-) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(num) Tj
+T*
+T*
+(*=) Tj
+T*
+T*
+(x) Tj
+T*
+T*
+(*) Tj
+T*
+T*
+(x) Tj
+T*
+T*
+(sign) Tj
+T*
+T*
+(*=) Tj
+T*
+T*
+(-) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(s) Tj
+T*
+T*
+(+=) Tj
+T*
+T*
+(num) Tj
+T*
+T*
+(/) Tj
+T*
+T*
+(fact) Tj
+T*
+T*
+(*) Tj
+T*
+T*
+(sign) Tj
+T*
+T*
+(# The "+s" rounds back to the original precision,) Tj
+T*
+T*
+(# so this must be outside the with-statement:) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(+) Tj
+T*
+T*
+(s) Tj
+T*
+T*
+(Here?s a simple context manager for the decimal module:) Tj
+T*
+T*
+(@contextmanager) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(localcontext) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(ctx) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+("""Set a new local decimal context for the block""") Tj
+T*
+T*
+(# Default to using the current context) Tj
+T*
+T*
+(if) Tj
+T*
+T*
+(ctx) Tj
+T*
+T*
+(is) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(ctx) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(getcontext) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(# We set the thread context to a copy of this context) Tj
+T*
+T*
+(# to ensure that changes within the block are kept) Tj
+T*
+T*
+(# local to the block.) Tj
+T*
+T*
+(newctx) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(ctx) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(copy) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(oldctx) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(decimal) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(getcontext) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(decimal) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(setcontext) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(newctx) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(newctx) Tj
+T*
+T*
+(finally) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(# Always restore the original context) Tj
+T*
+T*
+(decimal) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(setcontext) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(oldctx) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(Sample usage:) Tj
+T*
+T*
+(from) Tj
+T*
+T*
+(decimal) Tj
+T*
+T*
+(import) Tj
+T*
+T*
+(localcontext) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(ExtendedContext) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(sin) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(x) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(localcontext) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(as) Tj
+T*
+T*
+(ctx) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(ctx) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(prec) Tj
+T*
+T*
+(+=) Tj
+T*
+T*
+(2) Tj
+T*
+T*
+(# Rest of sin calculation algorithm) Tj
+T*
+T*
+(# uses a precision 2 greater than normal) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(+) Tj
+T*
+T*
+(s) Tj
+T*
+T*
+(# Convert result to normal precision) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(sin) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(x) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(localcontext) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(ExtendedContext) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(# Rest of sin calculation algorithm) Tj
+T*
+T*
+(# uses the Extended Context from the) Tj
+T*
+T*
+(# General Decimal Arithmetic Specification) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(+) Tj
+T*
+T*
+(s) Tj
+T*
+T*
+(# Convert result to normal context) Tj
+T*
+T*
+(A generic ?object-closing? context manager:) Tj
+T*
+T*
+(class) Tj
+T*
+T*
+(closing) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(object) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(__init__) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(obj) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(obj) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(obj) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(__enter__) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(obj) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(__exit__) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(*) Tj
+T*
+T*
+(exc_info) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(close_it) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(obj) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(close) Tj
+T*
+T*
+(except) Tj
+T*
+T*
+(AttributeError) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(else) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(close_it) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(This can be used to deterministically close anything with a close method, be it file,) Tj
+T*
+(generator, or something else. It can even be used when the object isn?t guaranteed to) Tj
+T*
+(require closing \(e.g., a function that accepts an arbitrary iterable\):) Tj
+T*
+T*
+(# emulate opening\(\):) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(closing) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(open) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+("argument.txt") Tj
+T*
+T*
+(\)\)) Tj
+T*
+T*
+(as) Tj
+T*
+T*
+(contradiction) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(for) Tj
+T*
+T*
+(line) Tj
+T*
+T*
+(in) Tj
+T*
+T*
+(contradiction) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(print) Tj
+T*
+T*
+(line) Tj
+T*
+T*
+(# deterministically finalize an iterator:) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(closing) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(iter) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(data_source) Tj
+T*
+T*
+(\)\)) Tj
+T*
+T*
+(as) Tj
+T*
+T*
+(data) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(for) Tj
+T*
+T*
+(datum) Tj
+T*
+T*
+(in) Tj
+T*
+T*
+(data) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(process) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(datum) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(\(Python 2.5?s contextlib module contains a version of this context manager\)) Tj
+T*
+T*
+(PEP 319) Tj
+T*
+T*
+(gives a use case for also having a) Tj
+T*
+T*
+(released\(\)) Tj
+T*
+T*
+(context to temporarily release a previously acquired lock; this can be written very) Tj
+T*
+(similarly to the locked context manager above by swapping the) Tj
+T*
+T*
+(acquire\(\)) Tj
+T*
+T*
+(and) Tj
+T*
+T*
+(release\(\)) Tj
+T*
+T*
+(calls:) Tj
+T*
+T*
+(class) Tj
+T*
+T*
+(released) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(__init__) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(lock) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(lock) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(lock) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(__enter__) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(lock) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(release) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(__exit__) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(type) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(value) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(tb) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(lock) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(acquire) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(Sample usage:) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(my_lock) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(# Operations with the lock held) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(released) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(my_lock) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(# Operations without the lock) Tj
+T*
+T*
+(# e.g. blocking I/O) Tj
+T*
+T*
+(# Lock is held again here) Tj
+T*
+T*
+(A ?nested? context manager that automatically nests the supplied contexts from) Tj
+T*
+(left-to-right to avoid excessive indentation:) Tj
+T*
+T*
+(@contextmanager) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(nested) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(*) Tj
+T*
+T*
+(contexts) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(exits) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+([]) Tj
+T*
+T*
+(vars) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+([]) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(for) Tj
+T*
+T*
+(context) Tj
+T*
+T*
+(in) Tj
+T*
+T*
+(contexts) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(exit) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(context) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(__exit__) Tj
+T*
+T*
+(enter) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(context) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(__enter__) Tj
+T*
+T*
+(vars) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(append) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(enter) Tj
+T*
+T*
+(\(\)\)) Tj
+T*
+T*
+(exits) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(append) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(exit) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(yield) Tj
+T*
+T*
+(vars) Tj
+T*
+T*
+(except) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(exc) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(sys) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(exc_info) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(else) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(exc) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(finally) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(while) Tj
+T*
+T*
+(exits) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(exit) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(exits) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(pop) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(try) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(exit) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(*) Tj
+T*
+T*
+(exc) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(except) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(exc) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(sys) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(exc_info) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(else) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(exc) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(if) Tj
+T*
+T*
+(exc) Tj
+T*
+T*
+(!=) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(None) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(# sys.exc_info\(\) may have been) Tj
+T*
+T*
+(# changed by one of the exit methods) Tj
+T*
+T*
+(# so provide explicit exception info) Tj
+T*
+T*
+(raise) Tj
+T*
+T*
+(exc) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(0) Tj
+T*
+T*
+(],) Tj
+T*
+T*
+(exc) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(],) Tj
+T*
+T*
+(exc) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(2) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(Sample usage:) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(nested) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(a) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(b) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(c) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(as) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(x) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(y) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(z) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(# Perform operation) Tj
+T*
+T*
+(Is equivalent to:) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(a) Tj
+T*
+T*
+(as) Tj
+T*
+T*
+(x) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(b) Tj
+T*
+T*
+(as) Tj
+T*
+T*
+(y) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(with) Tj
+T*
+T*
+(c) Tj
+T*
+T*
+(as) Tj
+T*
+T*
+(z) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(# Perform operation) Tj
+T*
+T*
+(\(Python 2.5?s contextlib module contains a version of this context manager\)) Tj
+T*
+T*
+(Reference Implementation) Tj
+T*
+T*
+(This PEP was first accepted by Guido at his EuroPython keynote, 27 June 2005. It was) Tj
+T*
+(accepted again later, with) Tj
+T*
+T*
+(the) Tj
+T*
+T*
+(__context__) Tj
+T*
+T*
+(method added. The PEP was implemented in Subversion for Python 2.5a1 The) Tj
+T*
+T*
+(__context__\(\)) Tj
+T*
+T*
+(method was removed in Python 2.5b1) Tj
+T*
+T*
+(Acknowledgements) Tj
+T*
+T*
+(Many people contributed to the ideas and concepts in this PEP, including all those) Tj
+T*
+(mentioned in the acknowledgements for) Tj
+T*
+T*
+(PEP 340) Tj
+T*
+T*
+(and) Tj
+T*
+T*
+(PEP 346) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(Additional thanks goes to \(in no meaningful order\): Paul Moore, Phillip J. Eby, Greg) Tj
+T*
+(Ewing, Jason Orendorff, Michael Hudson, Raymond Hettinger, Walter Dörwald, Aahz, Georg) Tj
+T*
+(Brandl, Terry Reedy, A.M. Kuchling, Brett Cannon, and all those that participated in the) Tj
+T*
+(discussions on python-dev.) Tj
+T*
+T*
+(References) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(Raymond Chen?s article on hidden flow control) Tj
+T*
+T*
+(https://devblogs.microsoft.com/oldnewthing/20050106-00/?p=36783) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(2) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(Guido suggests some generator changes that ended up in PEP 342) Tj
+T*
+T*
+(https://mail.python.org/pipermail/python-dev/2005-May/053885.html) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(3) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(Wiki discussion of PEP 343) Tj
+T*
+T*
+(http://wiki.python.org/moin/WithStatement) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(4) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(Early draft of some documentation for the with statement) Tj
+T*
+T*
+(https://mail.python.org/pipermail/python-dev/2005-July/054658.html) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(5) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(Proposal to add the __with__ method) Tj
+T*
+T*
+(https://mail.python.org/pipermail/python-dev/2005-October/056947.html) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(6) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(Proposal to use the PEP 342 enhanced generator API directly) Tj
+T*
+T*
+(https://mail.python.org/pipermail/python-dev/2005-October/056969.html) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(7) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(Guido lets me \(Alyssa Coghlan\) talk him into a bad idea ;\)) Tj
+T*
+T*
+(https://mail.python.org/pipermail/python-dev/2005-October/057018.html) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(8) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(Guido raises some exception handling questions) Tj
+T*
+T*
+(https://mail.python.org/pipermail/python-dev/2005-June/054064.html) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(9) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(Guido answers some questions about the __context__ method) Tj
+T*
+T*
+(https://mail.python.org/pipermail/python-dev/2005-October/057520.html) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(10) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(Guido answers more questions about the __context__ method) Tj
+T*
+T*
+(https://mail.python.org/pipermail/python-dev/2005-October/057535.html) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(11) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(Guido says AttributeError is fine for missing special methods) Tj
+T*
+T*
+(https://mail.python.org/pipermail/python-dev/2005-October/057625.html) Tj
+T*
+T*
+([12]) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(2) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(Guido restores the ability to suppress exceptions) Tj
+T*
+T*
+(https://mail.python.org/pipermail/python-dev/2006-February/061909.html) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(13) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(A simple question kickstarts a thorough review of PEP 343) Tj
+T*
+T*
+(https://mail.python.org/pipermail/python-dev/2006-April/063859.html) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(14) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(Guido kills the __context__\(\) method) Tj
+T*
+T*
+(https://mail.python.org/pipermail/python-dev/2006-April/064632.html) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(15) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(Proposal to use ?context guard? instead of ?context manager?) Tj
+T*
+T*
+(https://mail.python.org/pipermail/python-dev/2006-May/064676.html) Tj
+T*
+T*
+(Copyright) Tj
+T*
+T*
+(This document has been placed in the public domain.) Tj
+T*
+T*
+ET
+endstream
+endobj
+5 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000056 00000 n 
+0000000111 00000 n 
+0000000235 00000 n 
+0000052854 00000 n 
+trailer<< /Size 6 /Root 1 0 R >>
+startxref
+52922
+%%EOF

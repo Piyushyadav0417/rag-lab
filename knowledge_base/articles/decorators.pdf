@@ -1,0 +1,3564 @@
+%PDF-1.4
+1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj
+2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj
+3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>endobj
+4 0 obj<< /Length 39053 >>stream
+BT
+/F1 11 Tf
+50 780 Td
+14 TL
+(PEP 318 ? Decorators for Functions and Methods) Tj
+T*
+(PEP 318 ? Decorators for Functions and Methods) Tj
+T*
+T*
+(PEP 318 ? Decorators for Functions and Methods | peps.python.org) Tj
+T*
+T*
+(Following system colour scheme) Tj
+T*
+T*
+(Selected dark colour scheme) Tj
+T*
+T*
+(Selected light colour scheme) Tj
+T*
+T*
+(PEP 318 ? Decorators for Functions and Methods) Tj
+T*
+T*
+(PEP 318 ? Decorators for Functions and Methods) Tj
+T*
+T*
+(Author) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(Kevin D. Smith <Kevin.Smith at theMorgue.org>, Jim J. Jewett, Skip Montanaro, Anthony) Tj
+T*
+(Baxter) Tj
+T*
+T*
+(Status) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(Final) Tj
+T*
+T*
+(Type) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(Standards Track) Tj
+T*
+T*
+(Created) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(05-Jun-2003) Tj
+T*
+T*
+(Python-Version) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(2.4) Tj
+T*
+T*
+(Post-History) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(09-Jun-2003, 10-Jun-2003, 27-Feb-2004, 23-Mar-2004, 30-Aug-2004, 02-Sep-2004) Tj
+T*
+T*
+(Table of Contents) Tj
+T*
+T*
+(WarningWarningWarning) Tj
+T*
+T*
+(Abstract) Tj
+T*
+T*
+(Motivation) Tj
+T*
+T*
+(Why Is This So Hard?) Tj
+T*
+T*
+(Background) Tj
+T*
+T*
+(On the name ?Decorator?) Tj
+T*
+T*
+(Design Goals) Tj
+T*
+T*
+(Current Syntax) Tj
+T*
+T*
+(Syntax Alternatives) Tj
+T*
+T*
+(Decorator Location) Tj
+T*
+T*
+(Syntax forms) Tj
+T*
+T*
+(Why @?) Tj
+T*
+T*
+(Current Implementation, History) Tj
+T*
+T*
+(Community Consensus) Tj
+T*
+T*
+(Examples) Tj
+T*
+T*
+(\(No longer\) Open Issues) Tj
+T*
+T*
+(Copyright) Tj
+T*
+T*
+(WarningWarningWarning) Tj
+T*
+T*
+(This document is meant to describe the decorator syntax and the process that resulted in) Tj
+T*
+(the decisions that were made. It does not attempt to cover the huge number of potential) Tj
+T*
+(alternative syntaxes, nor is it an attempt to exhaustively list all the positives and) Tj
+T*
+(negatives of each form.) Tj
+T*
+T*
+(Abstract) Tj
+T*
+T*
+(The current method for transforming functions and methods \(for instance, declaring them as) Tj
+T*
+(a class or static method\) is awkward and can lead to code that is difficult to understand.) Tj
+T*
+(Ideally, these transformations should be made at the same point in the code where the) Tj
+T*
+(declaration itself is made. This PEP introduces new syntax for transformations of a) Tj
+T*
+(function or method declaration.) Tj
+T*
+T*
+(Motivation) Tj
+T*
+T*
+(The current method of applying a transformation to a function or method places the actual) Tj
+T*
+(transformation after the function body. For large functions this separates a key component) Tj
+T*
+(of the function?s behavior from the definition of the rest of the function?s external) Tj
+T*
+(interface. For example:) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(self) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(perform) Tj
+T*
+T*
+(method) Tj
+T*
+T*
+(operation) Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(classmethod) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(This becomes less readable with longer methods. It also seems less than pythonic to name) Tj
+T*
+(the function three times for what is conceptually a single declaration. A solution to this) Tj
+T*
+(problem is to move the transformation of the method closer to the method?s own) Tj
+T*
+(declaration. The intent of the new syntax is to replace) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(cls) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(synchronized) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(lock) Tj
+T*
+T*
+(\)\() Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(classmethod) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(with an alternative that places the decoration in the function?s declaration:) Tj
+T*
+T*
+(@classmethod) Tj
+T*
+T*
+(@synchronized) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(lock) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(cls) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(Modifying classes in this fashion is also possible, though the benefits are not as) Tj
+T*
+(immediately apparent. Almost certainly, anything which could be done with class decorators) Tj
+T*
+(could be done using metaclasses, but using metaclasses is sufficiently obscure that there) Tj
+T*
+(is some attraction to having an easier way to make simple modifications to classes. For) Tj
+T*
+(Python 2.4, only function/method decorators are being added.) Tj
+T*
+T*
+(PEP 3129) Tj
+T*
+T*
+(proposes to add class decorators as of Python 2.6.) Tj
+T*
+T*
+(Why Is This So Hard?) Tj
+T*
+T*
+(Two decorators \() Tj
+T*
+T*
+(classmethod\(\)) Tj
+T*
+T*
+(and) Tj
+T*
+T*
+(staticmethod\(\)) Tj
+T*
+T*
+(\) have been available in Python since version 2.2. It?s been assumed since approximately) Tj
+T*
+(that time that some syntactic support for them would eventually be added to the language.) Tj
+T*
+(Given this assumption, one might wonder why it?s been so difficult to arrive at a) Tj
+T*
+(consensus. Discussions have raged off-and-on at times in both comp.lang.python and the) Tj
+T*
+(python-dev mailing list about how best to implement function decorators. There is no one) Tj
+T*
+(clear reason why this should be so, but a few problems seem to be most divisive.) Tj
+T*
+T*
+(Disagreement about where the ?declaration of intent? belongs. Almost everyone agrees that) Tj
+T*
+(decorating/transforming a function at the end of its definition is suboptimal. Beyond that) Tj
+T*
+(there seems to be no clear consensus where to place this information.) Tj
+T*
+T*
+(Syntactic constraints. Python is a syntactically simple language with fairly strong) Tj
+T*
+(constraints on what can and can?t be done without ?messing things up? \(both visually and) Tj
+T*
+(with regards to the language parser\). There?s no obvious way to structure this information) Tj
+T*
+(so that people new to the concept will think, ?Oh yeah, I know what you?re doing.? The) Tj
+T*
+(best that seems possible is to keep new users from creating a wildly incorrect mental) Tj
+T*
+(model of what the syntax means.) Tj
+T*
+T*
+(Overall unfamiliarity with the concept. For people who have a passing acquaintance with) Tj
+T*
+(algebra \(or even basic arithmetic\) or have used at least one other programming language,) Tj
+T*
+(much of Python is intuitive. Very few people will have had any experience with the) Tj
+T*
+(decorator concept before encountering it in Python. There?s just no strong preexisting) Tj
+T*
+(meme that captures the concept.) Tj
+T*
+T*
+(Syntax discussions in general appear to cause more contention than almost anything else.) Tj
+T*
+(Readers are pointed to the ternary operator discussions that were associated with) Tj
+T*
+T*
+(PEP 308) Tj
+T*
+T*
+(for another example of this.) Tj
+T*
+T*
+(Background) Tj
+T*
+T*
+(There is general agreement that syntactic support is desirable to the current state of) Tj
+T*
+(affairs. Guido mentioned) Tj
+T*
+T*
+(syntactic support for decorators) Tj
+T*
+T*
+(in his DevDay keynote presentation at the) Tj
+T*
+T*
+(10th Python Conference) Tj
+T*
+T*
+(, though) Tj
+T*
+T*
+(he later said) Tj
+T*
+T*
+(it was only one of several extensions he proposed there ?semi-jokingly?.) Tj
+T*
+T*
+(Michael Hudson raised the topic) Tj
+T*
+T*
+(on) Tj
+T*
+T*
+(python-dev) Tj
+T*
+T*
+(shortly after the conference, attributing the initial bracketed syntax to an earlier) Tj
+T*
+(proposal on) Tj
+T*
+T*
+(comp.lang.python) Tj
+T*
+T*
+(by) Tj
+T*
+T*
+(Gareth McCaughan) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(Class decorations seem like an obvious next step because class definition and function) Tj
+T*
+(definition are syntactically similar, however Guido remains unconvinced, and class) Tj
+T*
+(decorators will almost certainly not be in Python 2.4.) Tj
+T*
+T*
+(The discussion continued on and off on python-dev from February 2002 through July 2004.) Tj
+T*
+(Hundreds and hundreds of posts were made, with people proposing many possible syntax) Tj
+T*
+(variations. Guido took a list of proposals to) Tj
+T*
+T*
+(EuroPython 2004) Tj
+T*
+T*
+(, where a discussion took place. Subsequent to this, he decided that we?d have the) Tj
+T*
+T*
+(Java-style) Tj
+T*
+T*
+(@decorator syntax, and this appeared for the first time in 2.4a2. Barry Warsaw named this) Tj
+T*
+(the ?pie-decorator? syntax, in honor of the Pie-thon Parrot shootout which occurred around) Tj
+T*
+(the same time as the decorator syntax, and because the @ looks a little like a pie. Guido) Tj
+T*
+T*
+(outlined his case) Tj
+T*
+T*
+(on Python-dev, including) Tj
+T*
+T*
+(this piece) Tj
+T*
+T*
+(on some of the \(many\) rejected forms.) Tj
+T*
+T*
+(On the name ?Decorator?) Tj
+T*
+T*
+(There?s been a number of complaints about the choice of the name ?decorator? for this) Tj
+T*
+(feature. The major one is that the name is not consistent with its use in the) Tj
+T*
+T*
+(GoF book) Tj
+T*
+T*
+(. The name ?decorator? probably owes more to its use in the compiler area ? a syntax tree) Tj
+T*
+(is walked and annotated. It?s quite possible that a better name may turn up.) Tj
+T*
+T*
+(Design Goals) Tj
+T*
+T*
+(The new syntax should) Tj
+T*
+T*
+(work for arbitrary wrappers, including user-defined callables and the existing builtins) Tj
+T*
+T*
+(classmethod\(\)) Tj
+T*
+T*
+(and) Tj
+T*
+T*
+(staticmethod\(\)) Tj
+T*
+T*
+(. This requirement also means that a decorator syntax must support passing arguments to) Tj
+T*
+(the wrapper constructor) Tj
+T*
+T*
+(work with multiple wrappers per definition) Tj
+T*
+T*
+(make it obvious what is happening; at the very least it should be obvious that new users) Tj
+T*
+(can safely ignore it when writing their own code) Tj
+T*
+T*
+(be a syntax ?that ? [is] easy to remember once explained?) Tj
+T*
+T*
+(not make future extensions more difficult) Tj
+T*
+T*
+(be easy to type; programs that use it are expected to use it very frequently) Tj
+T*
+T*
+(not make it more difficult to scan through code quickly. It should still be easy to search) Tj
+T*
+(for all definitions, a particular definition, or the arguments that a function accepts) Tj
+T*
+T*
+(not needlessly complicate secondary support tools such as language-sensitive editors and) Tj
+T*
+(other ?) Tj
+T*
+T*
+(toy parser tools out there) Tj
+T*
+T*
+(?) Tj
+T*
+T*
+(allow future compilers to optimize for decorators. With the hope of a JIT compiler for) Tj
+T*
+(Python coming into existence at some point this tends to require the syntax for decorators) Tj
+T*
+(to come before the function definition) Tj
+T*
+T*
+(move from the end of the function, where it?s currently hidden, to the front where it is) Tj
+T*
+(more) Tj
+T*
+T*
+(in your face) Tj
+T*
+T*
+(Andrew Kuchling has links to a bunch of the discussions about motivations and use cases) Tj
+T*
+T*
+(in his blog) Tj
+T*
+T*
+(. Particularly notable is) Tj
+T*
+T*
+(Jim Huginin?s list of use cases) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(Current Syntax) Tj
+T*
+T*
+(The current syntax for function decorators as implemented in Python 2.4a2 is:) Tj
+T*
+T*
+(@dec2) Tj
+T*
+T*
+(@dec1) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(func) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(arg1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(arg2) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(This is equivalent to:) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(func) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(arg1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(arg2) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(func) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(dec2) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(dec1) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(func) Tj
+T*
+T*
+(\)\)) Tj
+T*
+T*
+(without the intermediate assignment to the variable) Tj
+T*
+T*
+(func) Tj
+T*
+T*
+(. The decorators are near the function declaration. The @ sign makes it clear that) Tj
+T*
+(something new is going on here.) Tj
+T*
+T*
+(The rationale for the) Tj
+T*
+T*
+(order of application) Tj
+T*
+T*
+(\(bottom to top\) is that it matches the usual order for function-application. In) Tj
+T*
+(mathematics, composition of functions \(g o f\)\(x\) translates to g\(f\(x\)\). In Python,) Tj
+T*
+T*
+(@g) Tj
+T*
+T*
+(@f) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(foo\(\)) Tj
+T*
+T*
+(translates to) Tj
+T*
+T*
+(foo=g\(f\(foo\)) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(The decorator statement is limited in what it can accept ? arbitrary expressions will not) Tj
+T*
+(work. Guido preferred this because of a) Tj
+T*
+T*
+(gut feeling) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(The current syntax also allows decorator declarations to call a function that returns a) Tj
+T*
+(decorator:) Tj
+T*
+T*
+(@decomaker) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(argA) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(argB) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(func) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(arg1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(arg2) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(This is equivalent to:) Tj
+T*
+T*
+(func) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(decomaker) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(argA) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(argB) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(\)\() Tj
+T*
+T*
+(func) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(The rationale for having a function that returns a decorator is that the part after the @) Tj
+T*
+(sign can be considered to be an expression \(though syntactically restricted to just a) Tj
+T*
+(function\), and whatever that expression returns is called. See) Tj
+T*
+T*
+(declaration arguments) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(Syntax Alternatives) Tj
+T*
+T*
+(There have been) Tj
+T*
+T*
+(a large number) Tj
+T*
+T*
+(of different syntaxes proposed ? rather than attempting to work through these individual) Tj
+T*
+(syntaxes, it?s worthwhile to break the syntax discussion down into a number of areas.) Tj
+T*
+(Attempting to discuss) Tj
+T*
+T*
+(each possible syntax) Tj
+T*
+T*
+(individually would be an act of madness, and produce a completely unwieldy PEP.) Tj
+T*
+T*
+(Decorator Location) Tj
+T*
+T*
+(The first syntax point is the location of the decorators. For the following examples, we) Tj
+T*
+(use the @syntax used in 2.4a2.) Tj
+T*
+T*
+(Decorators before the def statement are the first alternative, and the syntax used in) Tj
+T*
+(2.4a2:) Tj
+T*
+T*
+(@classmethod) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(arg1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(arg2) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(@accepts) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(@returns) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(float) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(bar) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(low) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(high) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(There have been a number of objections raised to this location ? the primary one is that) Tj
+T*
+(it?s the first real Python case where a line of code has an effect on a following line.) Tj
+T*
+(The syntax available in 2.4a3 requires one decorator per line \(in a2, multiple decorators) Tj
+T*
+(could be specified on the same line\), and the final decision for 2.4 final stayed one) Tj
+T*
+(decorator per line.) Tj
+T*
+T*
+(People also complained that the syntax quickly got unwieldy when multiple decorators were) Tj
+T*
+(used. The point was made, though, that the chances of a large number of decorators being) Tj
+T*
+(used on a single function were small and thus this was not a large worry.) Tj
+T*
+T*
+(Some of the advantages of this form are that the decorators live outside the method body ?) Tj
+T*
+(they are obviously executed at the time the function is defined.) Tj
+T*
+T*
+(Another advantage is that a prefix to the function definition fits the idea of knowing) Tj
+T*
+(about a change to the semantics of the code before the code itself, thus you know how to) Tj
+T*
+(interpret the code?s semantics properly without having to go back and change your initial) Tj
+T*
+(perceptions if the syntax did not come before the function definition.) Tj
+T*
+T*
+(Guido decided) Tj
+T*
+T*
+(he preferred) Tj
+T*
+T*
+(having the decorators on the line before the ?def?, because it was felt that a long) Tj
+T*
+(argument list would mean that the decorators would be ?hidden?) Tj
+T*
+T*
+(The second form is the decorators between the def and the function name, or the function) Tj
+T*
+(name and the argument list:) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(@classmethod) Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(arg1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(arg2) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(@accepts) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(\),) Tj
+T*
+T*
+(@returns) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(float) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(bar) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(low) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(high) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(@classmethod) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(arg1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(arg2) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(bar) Tj
+T*
+T*
+(@accepts) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(\),) Tj
+T*
+T*
+(@returns) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(float) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(low) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(high) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(There are a couple of objections to this form. The first is that it breaks easily) Tj
+T*
+(?greppability? of the source ? you can no longer search for ?def foo\(? and find the) Tj
+T*
+(definition of the function. The second, more serious, objection is that in the case of) Tj
+T*
+(multiple decorators, the syntax would be extremely unwieldy.) Tj
+T*
+T*
+(The next form, which has had a number of strong proponents, is to have the decorators) Tj
+T*
+(between the argument list and the trailing) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(in the ?def? line:) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(arg1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(arg2) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(@classmethod) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(bar) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(low) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(high) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(@accepts) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(\),) Tj
+T*
+T*
+(@returns) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(float) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(Guido) Tj
+T*
+T*
+(summarized the arguments) Tj
+T*
+T*
+(against this form \(many of which also apply to the previous form\) as:) Tj
+T*
+T*
+(it hides crucial information \(e.g. that it is a static method\) after the signature, where) Tj
+T*
+(it is easily missed) Tj
+T*
+T*
+(it?s easy to miss the transition between a long argument list and a long decorator list) Tj
+T*
+T*
+(it?s cumbersome to cut and paste a decorator list for reuse, because it starts and ends in) Tj
+T*
+(the middle of a line) Tj
+T*
+T*
+(The next form is that the decorator syntax goes inside the method body at the start, in) Tj
+T*
+(the same place that docstrings currently live:) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(arg1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(arg2) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(@classmethod) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(bar) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(low) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(high) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(@accepts) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(@returns) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(float) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(The primary objection to this form is that it requires ?peeking inside? the method body to) Tj
+T*
+(determine the decorators. In addition, even though the code is inside the method body, it) Tj
+T*
+(is not executed when the method is run. Guido felt that docstrings were not a good) Tj
+T*
+(counter-example, and that it was quite possible that a ?docstring? decorator could help) Tj
+T*
+(move the docstring to outside the function body.) Tj
+T*
+T*
+(The final form is a new block that encloses the method?s code. For this example, we?ll use) Tj
+T*
+(a ?decorate? keyword, as it makes no sense with the @syntax.) Tj
+T*
+T*
+(decorate) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(classmethod) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(arg1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(arg2) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(decorate) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(accepts) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(returns) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(float) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(bar) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(low) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(high) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(This form would result in inconsistent indentation for decorated and undecorated methods.) Tj
+T*
+(In addition, a decorated method?s body would start three indent levels in.) Tj
+T*
+T*
+(Syntax forms) Tj
+T*
+T*
+(@decorator) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(@classmethod) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(arg1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(arg2) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(@accepts) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(@returns) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(float) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(bar) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(low) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(high) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(The major objections against this syntax are that the @ symbol is not currently used in) Tj
+T*
+(Python \(and is used in both IPython and Leo\), and that the @ symbol is not meaningful.) Tj
+T*
+(Another objection is that this ?wastes? a currently unused character \(from a limited set\)) Tj
+T*
+(on something that is not perceived as a major use.) Tj
+T*
+T*
+(|decorator) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(|) Tj
+T*
+T*
+(classmethod) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(arg1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(arg2) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(|) Tj
+T*
+T*
+(accepts) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(|) Tj
+T*
+T*
+(returns) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(float) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(bar) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(low) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(high) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(This is a variant on the @decorator syntax ? it has the advantage that it does not break) Tj
+T*
+(IPython and Leo. Its major disadvantage compared to the @syntax is that the | symbol looks) Tj
+T*
+(like both a capital I and a lowercase l.) Tj
+T*
+T*
+(list syntax:) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(classmethod) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(arg1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(arg2) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(accepts) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(\),) Tj
+T*
+T*
+(returns) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(float) Tj
+T*
+T*
+(\)]) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(bar) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(low) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(high) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(The major objection to the list syntax is that it?s currently meaningful \(when used in the) Tj
+T*
+(form before the method\). It?s also lacking any indication that the expression is a) Tj
+T*
+(decorator.) Tj
+T*
+T*
+(list syntax using other brackets \() Tj
+T*
+T*
+(<...>) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+([[...]]) Tj
+T*
+T*
+(, ?\):) Tj
+T*
+T*
+(<) Tj
+T*
+T*
+(classmethod) Tj
+T*
+T*
+(>) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(foo) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(arg1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(arg2) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(<) Tj
+T*
+T*
+(accepts) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(\),) Tj
+T*
+T*
+(returns) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(float) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(>) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(bar) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(low) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(high) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(None of these alternatives gained much traction. The alternatives which involve square) Tj
+T*
+(brackets only serve to make it obvious that the decorator construct is not a list. They do) Tj
+T*
+(nothing to make parsing any easier. The ?<?>? alternative presents parsing problems) Tj
+T*
+(because ?<? and ?>? already parse as un-paired. They present a further parsing ambiguity) Tj
+T*
+(because a right angle bracket might be a greater than symbol instead of a closer for the) Tj
+T*
+(decorators.) Tj
+T*
+T*
+(decorate\(\)) Tj
+T*
+T*
+(The) Tj
+T*
+T*
+(decorate\(\)) Tj
+T*
+T*
+(proposal was that no new syntax be implemented ? instead a magic function that used) Tj
+T*
+(introspection to manipulate the following function. Both Jp Calderone and Philip Eby) Tj
+T*
+(produced implementations of functions that did this. Guido was pretty firmly against this) Tj
+T*
+(? with no new syntax, the magicness of a function like this is extremely high:) Tj
+T*
+T*
+(Using functions with ?action-at-a-distance? through sys.settraceback may be okay for an) Tj
+T*
+(obscure feature that can?t be had any other way yet doesn?t merit changes to the language,) Tj
+T*
+(but that?s not the situation for decorators. The widely held view here is that decorators) Tj
+T*
+(need to be added as a syntactic feature to avoid the problems with the postfix notation) Tj
+T*
+(used in 2.2 and 2.3. Decorators are slated to be an important new language feature and) Tj
+T*
+(their design needs to be forward-looking, not constrained by what can be implemented in) Tj
+T*
+(2.3.) Tj
+T*
+T*
+(new keyword \(and block\)) Tj
+T*
+T*
+(This idea was the consensus alternate from comp.lang.python \(more on this in) Tj
+T*
+T*
+(Community Consensus) Tj
+T*
+T*
+(below.\) Robert Brewer wrote up a detailed) Tj
+T*
+T*
+(J2 proposal) Tj
+T*
+T*
+(document outlining the arguments in favor of this form. The initial issues with this form) Tj
+T*
+(are:) Tj
+T*
+T*
+(It requires a new keyword, and therefore a) Tj
+T*
+T*
+(from) Tj
+T*
+T*
+(__future__) Tj
+T*
+T*
+(import) Tj
+T*
+T*
+(decorators) Tj
+T*
+T*
+(statement.) Tj
+T*
+T*
+(The choice of keyword is contentious. However) Tj
+T*
+T*
+(using) Tj
+T*
+T*
+(emerged as the consensus choice, and is used in the proposal and implementation.) Tj
+T*
+T*
+(The keyword/block form produces something that looks like a normal code block, but isn?t.) Tj
+T*
+(Attempts to use statements in this block will cause a syntax error, which may confuse) Tj
+T*
+(users.) Tj
+T*
+T*
+(A few days later, Guido) Tj
+T*
+T*
+(rejected the proposal) Tj
+T*
+T*
+(on two main grounds, firstly:) Tj
+T*
+T*
+(? the syntactic form of an indented block strongly suggests that its contents should be a) Tj
+T*
+(sequence of statements, but in fact it is not ? only expressions are allowed, and there is) Tj
+T*
+(an implicit ?collecting? of these expressions going on until they can be applied to the) Tj
+T*
+(subsequent function definition. ?) Tj
+T*
+T*
+(and secondly:) Tj
+T*
+T*
+(? the keyword starting the line that heads a block draws a lot of attention to it. This is) Tj
+T*
+(true for ?if?, ?while?, ?for?, ?try?, ?def? and ?class?. But the ?using? keyword \(or any) Tj
+T*
+(other keyword in its place\) doesn?t deserve that attention; the emphasis should be on the) Tj
+T*
+(decorator or decorators inside the suite, since those are the important modifiers to the) Tj
+T*
+(function definition that follows. ?) Tj
+T*
+T*
+(Readers are invited to read) Tj
+T*
+T*
+(the full response) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(Other forms) Tj
+T*
+T*
+(There are plenty of other variants and proposals on) Tj
+T*
+T*
+(the wiki page) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(Why @?) Tj
+T*
+T*
+(There is some history in Java using @ initially as a marker in) Tj
+T*
+T*
+(Javadoc comments) Tj
+T*
+T*
+(and later in Java 1.5 for) Tj
+T*
+T*
+(annotations) Tj
+T*
+T*
+(, which are similar to Python decorators. The fact that @ was previously unused as a token) Tj
+T*
+(in Python also means it?s clear there is no possibility of such code being parsed by an) Tj
+T*
+(earlier version of Python, leading to possibly subtle semantic bugs. It also means that) Tj
+T*
+(ambiguity of what is a decorator and what isn?t is removed. That said, @ is still a fairly) Tj
+T*
+(arbitrary choice. Some have suggested using | instead.) Tj
+T*
+T*
+(For syntax options which use a list-like syntax \(no matter where it appears\) to specify) Tj
+T*
+(the decorators a few alternatives were proposed:) Tj
+T*
+T*
+([|...|]) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(*[...]*) Tj
+T*
+T*
+(, and) Tj
+T*
+T*
+(<...>) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(Current Implementation, History) Tj
+T*
+T*
+(Guido asked for a volunteer to implement his preferred syntax, and Mark Russell stepped up) Tj
+T*
+(and posted a) Tj
+T*
+T*
+(patch) Tj
+T*
+T*
+(to SF. This new syntax was available in 2.4a2.) Tj
+T*
+T*
+(@dec2) Tj
+T*
+T*
+(@dec1) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(func) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(arg1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(arg2) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(This is equivalent to:) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(func) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(arg1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(arg2) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(func) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(dec2) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(dec1) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(func) Tj
+T*
+T*
+(\)\)) Tj
+T*
+T*
+(though without the intermediate creation of a variable named) Tj
+T*
+T*
+(func) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(The version implemented in 2.4a2 allowed multiple) Tj
+T*
+T*
+(@decorator) Tj
+T*
+T*
+(clauses on a single line. In 2.4a3, this was tightened up to only allowing one decorator) Tj
+T*
+(per line.) Tj
+T*
+T*
+(A) Tj
+T*
+T*
+(previous patch) Tj
+T*
+T*
+(from Michael Hudson which implements the list-after-def syntax is also still kicking) Tj
+T*
+(around.) Tj
+T*
+T*
+(After 2.4a2 was released, in response to community reaction, Guido stated that he?d) Tj
+T*
+(re-examine a community proposal, if the community could come up with a community) Tj
+T*
+(consensus, a decent proposal, and an implementation. After an amazing number of posts,) Tj
+T*
+(collecting a vast number of alternatives in the) Tj
+T*
+T*
+(Python wiki) Tj
+T*
+T*
+(, a community consensus emerged \(below\). Guido) Tj
+T*
+T*
+(subsequently rejected) Tj
+T*
+T*
+(this alternate form, but added:) Tj
+T*
+T*
+(In Python 2.4a3 \(to be released this Thursday\), everything remains as currently in CVS.) Tj
+T*
+(For 2.4b1, I will consider a change of @ to some other single character, even though I) Tj
+T*
+(think that @ has the advantage of being the same character used by a similar feature in) Tj
+T*
+(Java. It?s been argued that it?s not quite the same, since @ in Java is used for) Tj
+T*
+(attributes that don?t change semantics. But Python?s dynamic nature makes that its) Tj
+T*
+(syntactic elements never mean quite the same thing as similar constructs in other) Tj
+T*
+(languages, and there is definitely significant overlap. Regarding the impact on 3rd party) Tj
+T*
+(tools: IPython?s author doesn?t think there?s going to be much impact; Leo?s author has) Tj
+T*
+(said that Leo will survive \(although it will cause him and his users some transitional) Tj
+T*
+(pain\). I actually expect that picking a character that?s already used elsewhere in) Tj
+T*
+(Python?s syntax might be harder for external tools to adapt to, since parsing will have to) Tj
+T*
+(be more subtle in that case. But I?m frankly undecided, so there?s some wiggle room here.) Tj
+T*
+(I don?t want to consider further syntactic alternatives at this point: the buck has to) Tj
+T*
+(stop at some point, everyone has had their say, and the show must go on.) Tj
+T*
+T*
+(Community Consensus) Tj
+T*
+T*
+(This section documents the rejected J2 syntax, and is included for historical) Tj
+T*
+(completeness.) Tj
+T*
+T*
+(The consensus that emerged on comp.lang.python was the proposed J2 syntax \(the ?J2? was) Tj
+T*
+(how it was referenced on the PythonDecorators wiki page\): the new keyword) Tj
+T*
+T*
+(using) Tj
+T*
+T*
+(prefixing a block of decorators before the) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(statement. For example:) Tj
+T*
+T*
+(using) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(classmethod) Tj
+T*
+T*
+(synchronized) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(lock) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(func) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(cls) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(pass) Tj
+T*
+T*
+(The main arguments for this syntax fall under the ?readability counts? doctrine. In brief,) Tj
+T*
+(they are:) Tj
+T*
+T*
+(A suite is better than multiple @lines. The) Tj
+T*
+T*
+(using) Tj
+T*
+T*
+(keyword and block transforms the single-block) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(statement into a multiple-block compound construct, akin to try/finally and others.) Tj
+T*
+T*
+(A keyword is better than punctuation for a new token. A keyword matches the existing use) Tj
+T*
+(of tokens. No new token category is necessary. A keyword distinguishes Python decorators) Tj
+T*
+(from Java annotations and .Net attributes, which are significantly different beasts.) Tj
+T*
+T*
+(Robert Brewer wrote a) Tj
+T*
+T*
+(detailed proposal) Tj
+T*
+T*
+(for this form, and Michael Sparks produced) Tj
+T*
+T*
+(a patch) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(As noted previously, Guido rejected this form, outlining his problems with it in) Tj
+T*
+T*
+(a message) Tj
+T*
+T*
+(to python-dev and comp.lang.python.) Tj
+T*
+T*
+(Examples) Tj
+T*
+T*
+(Much of the discussion on) Tj
+T*
+T*
+(comp.lang.python) Tj
+T*
+T*
+(and the) Tj
+T*
+T*
+(python-dev) Tj
+T*
+T*
+(mailing list focuses on the use of decorators as a cleaner way to use the) Tj
+T*
+T*
+(staticmethod\(\)) Tj
+T*
+T*
+(and) Tj
+T*
+T*
+(classmethod\(\)) Tj
+T*
+T*
+(builtins. This capability is much more powerful than that. This section presents some) Tj
+T*
+(examples of use.) Tj
+T*
+T*
+(Define a function to be executed at exit. Note that the function isn?t actually ?wrapped?) Tj
+T*
+(in the usual sense.) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(onexit) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(import) Tj
+T*
+T*
+(atexit) Tj
+T*
+T*
+(atexit) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(register) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(@onexit) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(func) Tj
+T*
+T*
+(\(\):) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(Note that this example is probably not suitable for real usage, but is for example) Tj
+T*
+(purposes only.) Tj
+T*
+T*
+(Define a class with a singleton instance. Note that once the class disappears enterprising) Tj
+T*
+(programmers would have to be more creative to create more instances. \(From Shane Hathaway) Tj
+T*
+(on) Tj
+T*
+T*
+(python-dev) Tj
+T*
+T*
+(.\)) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(singleton) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(cls) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(instances) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+({}) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(getinstance) Tj
+T*
+T*
+(\(\):) Tj
+T*
+T*
+(if) Tj
+T*
+T*
+(cls) Tj
+T*
+T*
+(not) Tj
+T*
+T*
+(in) Tj
+T*
+T*
+(instances) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(instances) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(cls) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(cls) Tj
+T*
+T*
+(\(\)) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(instances) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(cls) Tj
+T*
+T*
+(]) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(getinstance) Tj
+T*
+T*
+(@singleton) Tj
+T*
+T*
+(class) Tj
+T*
+T*
+(MyClass) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(Add attributes to a function. \(Based on an example posted by Anders Munch on) Tj
+T*
+T*
+(python-dev) Tj
+T*
+T*
+(.\)) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(attrs) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(**) Tj
+T*
+T*
+(kwds) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(decorate) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(for) Tj
+T*
+T*
+(k) Tj
+T*
+T*
+(in) Tj
+T*
+T*
+(kwds) Tj
+T*
+T*
+(:) Tj
+T*
+T*
+(setattr) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(k) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(kwds) Tj
+T*
+T*
+([) Tj
+T*
+T*
+(k) Tj
+T*
+T*
+(]\)) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(decorate) Tj
+T*
+T*
+(@attrs) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(versionadded) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+("2.2") Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(author) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+("Guido van Rossum") Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(mymethod) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(...) Tj
+T*
+T*
+(Enforce function argument and return types. Note that this copies the func_name attribute) Tj
+T*
+(from the old to the new function. func_name was made writable in Python 2.4a3:) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(accepts) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(*) Tj
+T*
+T*
+(types) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(check_accepts) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(assert) Tj
+T*
+T*
+(len) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(types) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(==) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(func_code) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(co_argcount) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(new_f) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(*) Tj
+T*
+T*
+(args) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(**) Tj
+T*
+T*
+(kwds) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(for) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(a) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(t) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(in) Tj
+T*
+T*
+(zip) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(args) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(types) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(assert) Tj
+T*
+T*
+(isinstance) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(a) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(t) Tj
+T*
+T*
+(\),) Tj
+T*
+T*
+(\\) Tj
+T*
+T*
+("arg) Tj
+T*
+T*
+(%r) Tj
+T*
+T*
+(does not match) Tj
+T*
+T*
+(%s) Tj
+T*
+T*
+(") Tj
+T*
+T*
+(%) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(a) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(t) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(*) Tj
+T*
+T*
+(args) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(**) Tj
+T*
+T*
+(kwds) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(new_f) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(func_name) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(func_name) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(new_f) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(check_accepts) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(returns) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(rtype) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(check_returns) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(new_f) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(*) Tj
+T*
+T*
+(args) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(**) Tj
+T*
+T*
+(kwds) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(result) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(*) Tj
+T*
+T*
+(args) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(**) Tj
+T*
+T*
+(kwds) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(assert) Tj
+T*
+T*
+(isinstance) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(result) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(rtype) Tj
+T*
+T*
+(\),) Tj
+T*
+T*
+(\\) Tj
+T*
+T*
+("return value) Tj
+T*
+T*
+(%r) Tj
+T*
+T*
+(does not match) Tj
+T*
+T*
+(%s) Tj
+T*
+T*
+(") Tj
+T*
+T*
+(%) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(result) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(rtype) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(result) Tj
+T*
+T*
+(new_f) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(func_name) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(f) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(func_name) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(new_f) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(check_returns) Tj
+T*
+T*
+(@accepts) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(float) Tj
+T*
+T*
+(\)\)) Tj
+T*
+T*
+(@returns) Tj
+T*
+T*
+(\(\() Tj
+T*
+T*
+(int) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(float) Tj
+T*
+T*
+(\)\)) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(func) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(arg1) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(arg2) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(arg1) Tj
+T*
+T*
+(*) Tj
+T*
+T*
+(arg2) Tj
+T*
+T*
+(Declare that a class implements a particular \(set of\) interface\(s\). This is from a posting) Tj
+T*
+(by Bob Ippolito on) Tj
+T*
+T*
+(python-dev) Tj
+T*
+T*
+(based on experience with) Tj
+T*
+T*
+(PyProtocols) Tj
+T*
+T*
+(.) Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(provides) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(*) Tj
+T*
+T*
+(interfaces) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(""") Tj
+T*
+T*
+(An actual, working, implementation of provides for) Tj
+T*
+T*
+(the current implementation of PyProtocols. Not) Tj
+T*
+T*
+(particularly important for the PEP text.) Tj
+T*
+T*
+(""") Tj
+T*
+T*
+(def) Tj
+T*
+T*
+(provides) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(typ) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+(declareImplementation) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(typ) Tj
+T*
+T*
+(,) Tj
+T*
+T*
+(instancesProvide) Tj
+T*
+T*
+(=) Tj
+T*
+T*
+(interfaces) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(typ) Tj
+T*
+T*
+(return) Tj
+T*
+T*
+(provides) Tj
+T*
+T*
+(class) Tj
+T*
+T*
+(IBar) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(Interface) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+("""Declare something about IBar here""") Tj
+T*
+T*
+(@provides) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(IBar) Tj
+T*
+T*
+(\)) Tj
+T*
+T*
+(class) Tj
+T*
+T*
+(Foo) Tj
+T*
+T*
+(\() Tj
+T*
+T*
+(object) Tj
+T*
+T*
+(\):) Tj
+T*
+T*
+("""Implement something here...""") Tj
+T*
+T*
+(Of course, all these examples are possible today, though without syntactic support.) Tj
+T*
+T*
+(\(No longer\) Open Issues) Tj
+T*
+T*
+(It?s not yet certain that class decorators will be incorporated into the language at a) Tj
+T*
+(future point. Guido expressed skepticism about the concept, but various people have made) Tj
+T*
+(some) Tj
+T*
+T*
+(strong arguments) Tj
+T*
+T*
+(\(search for) Tj
+T*
+T*
+(PEP) Tj
+T*
+T*
+(318) Tj
+T*
+T*
+(--) Tj
+T*
+T*
+(posting) Tj
+T*
+T*
+(draft) Tj
+T*
+T*
+(\) on their behalf in) Tj
+T*
+T*
+(python-dev) Tj
+T*
+T*
+(. It?s exceedingly unlikely that class decorators will be in Python 2.4.) Tj
+T*
+T*
+(PEP 3129) Tj
+T*
+T*
+(proposes to add class decorators as of Python 2.6.) Tj
+T*
+T*
+(The choice of the) Tj
+T*
+T*
+(@) Tj
+T*
+T*
+(character will be re-examined before Python 2.4b1.) Tj
+T*
+T*
+(In the end, the) Tj
+T*
+T*
+(@) Tj
+T*
+T*
+(character was kept.) Tj
+T*
+T*
+(Copyright) Tj
+T*
+T*
+(This document has been placed in the public domain.) Tj
+T*
+T*
+ET
+endstream
+endobj
+5 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000056 00000 n 
+0000000111 00000 n 
+0000000235 00000 n 
+0000039339 00000 n 
+trailer<< /Size 6 /Root 1 0 R >>
+startxref
+39407
+%%EOF
